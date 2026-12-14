@@ -1,49 +1,40 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as crypto from 'node:crypto';
 
-interface RecipeEntry {
-  dish: string;
-  trick: string;
-}
-
-export function generateRecipeLine(): string {
-  const recipes: RecipeEntry[] = [
-    { dish: "Nasi Goreng Kampung", trick: "menggunakan terasi bakar tua yang dihaluskan bersama bawang merah mentah sesaat sebelum nasi diangkat." },
-    { dish: "Soto Ayam Madura", trick: "menambahkan sedikit serutan kelapa sangrai kering ke dalam kuah kaldunya untuk aroma gurih mendalam." },
-    { dish: "Sayur Lodeh", trick: "memasukkan lengkuas dan daun jeruk purut yang sudah diremas kuat tepat saat santan mendidih pertama kali." },
-    { dish: "Ayam Goreng Lengkuas", trick: "memarut lengkuas muda secara memanjang agar seratnya menyerap bumbu rempah dan menghasilkan krispi alami." }
+export function generateExcuse(): string {
+  const excuses: string[] = [
+    "My cat staged a sit-in on my keyboard and demanded union representation.",
+    "I accidentally locked myself inside my own smart fridge while checking for snacks.",
+    "Google Maps rerouted me through a parallel dimension where time moves backwards.",
+    "My Wi-Fi password changed itself out of spite and refused to negotiate.",
+    "A rogue squirrel stole my car keys and challenged me to a duel in the park."
   ];
+  const selected = excuses[Math.floor(Math.random() * excuses.length)];
+  return selected;
+};
 
-  const index = crypto.randomInt(0, recipes.length);
-  const selected = recipes[index];
-  const text = `${selected.dish}: rahasia kelezatannya adalah ${selected.trick}`;
-  return text.trim();
-}
-
-export function validateEntry(text: string): boolean {
+export function validateExcuse(text: string): boolean {
   if (!text || typeof text !== 'string') return false;
   const trimmed = text.trim();
-  if (trimmed.length === 0 || trimmed.length > 200) return false;
+  if (trimmed.length === 0 || trimmed.length > 160) return false;
   return true;
-}
+};
 
-export async function main(): void {
+export async function main(): Promise<void> {
   const outputDir = path.resolve('/output');
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
-
-  const recipeLine = generateRecipeLine();
-  if (!validateEntry(recipeLine)) {
-    throw new Error('Entry failed validation rules.');
+  
+  const excuse = generateExcuse();
+  if (!validateExcuse(excuse)) {
+    throw new Error('Generated excuse failed gate validation.');
   }
-
+  
   const filePath = path.join(outputDir, 'entry.txt');
-  fs.writeFileSync(filePath, recipeLine, 'utf8');
-  console.log(`Successfully generated and wrote entry to ${filePath}:`);
-  console.log(recipeLine);
-}
+  fs.writeFileSync(filePath, excuse, 'utf-8');
+  console.log('Successfully wrote entry to /output/entry.txt:', excuse);
+};
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch((err) => {

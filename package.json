@@ -1,9 +1,9 @@
 {
-  "name": "u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4",
+  "name": "u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Taste of Home: One Line, One Trick",
+  "description": "The Funniest One-Line Late Excuse",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"
