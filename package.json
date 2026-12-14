@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142",
+  "name": "u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "64-Maze Blitz: Fastest Python Solver Wins",
+  "description": "The Coco Mademoiselle Copycat Perfume Recipe Contest",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

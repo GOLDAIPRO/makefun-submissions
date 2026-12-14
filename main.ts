@@ -1,108 +1,75 @@
-import { createHash } from 'node:crypto';
-import { performance } from 'node:perf_hooks';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-interface Point {
-  x: number;
-  y: number;
-  dist: number;
-  path: string;
+interface RecipeConfig {
+  name: string;
+  topNotes: string[];
+  heartNotes: string[];
+  baseNotes: string[];
+  carrier: string;
+  instructions: string;
 }
 
-export function solveMaze(grid: string[]): { path: string; distance: number; cpuTimeUs: number } {
-  const startTime = performance.now();
-  const rows = grid.length;
-  const cols = grid[0].length;
-  
-  let start: { x: number; y: number } = { x: 0, y: 0 };
-  let end: { x: number; y: number } = { x: cols - 1, y: rows - 1 };
-  
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (grid[r][c] === 'S') start = { x: c, y: r };
-      if (grid[r][c] === 'E') end = { x: c, y: r };
-    }
-  }
-
-  const queue: Point[] = [{ x: start.x, y: start.y, dist: 0, path: '' }];
-  const visited: boolean[][] = Array.from({ length: rows }, () => Array(cols).fill(false));
-  visited[start.y][start.x] = true;
-
-  const directions = [
-    { dx: 0, dy: -1, dir: 'U' },
-    { dx: 0, dy: 1, dir: 'D' },
-    { dx: -1, dy: 0, dir: 'L' },
-    { dx: 1, dy: 0, dir: 'R' }
-  ];
-
-  let shortestPath = '';
-  let shortestDist = -1;
-
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    
-    if (current.x === end.x && current.y === end.y) {
-      shortestPath = current.path;
-      shortestDist = current.dist;
-      break;
-    }
-
-    for (const { dx, dy, dir } of directions) {
-      const nx = current.x + dx;
-      const ny = current.y + dy;
-
-      if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx]) {
-        if (grid[ny][nx] !== '#') {
-          visited[ny][nx] = true;
-          queue.push({ x: nx, y: ny, dist: current.dist + 1, path: current.path + dir });
-        }
-      }
-    }
-  }
-
-  const endTime = performance.now();
-  const cpuTimeUs = Math.round((endTime - startTime) * 1000);
-
-  return {
-    path: shortestPath,
-    distance: shortestDist,
-    cpuTimeUs,
+export function generateCocoCopycatRecipe(): string {
+  const config: RecipeConfig = {
+    name: "Coco Chic DIY Perfume Extract",
+    topNotes: ["Sicilian Orange", "Calabrian Bergamot", "Grapefruit"],
+    heartNotes: ["Pure Jasmine Extract", "May Rose", "Litchi Accord"],
+    baseNotes: ["Indonesian Patchouli", "Haitian Vetiver", "Bourbon Vanilla", "White Musk"],
+    carrier: "Jojoba Oil and 190-Proof Perfumer's Alcohol",
+    instructions: "Mix 20ml carrier base with 10ml top notes, 15ml heart notes, and 15ml base notes in a dark glass bottle. Seal tightly and mature in a cool, dark place for 3 weeks, shaking gently every 3 days before first use."
   };
+
+  const text = [
+    `Recipe: ${config.name}`,
+    ``,
+    `Profile: A radiant, sophisticated amber-floral accord inspired by iconic elegance.`,
+    ``,
+    `Ingredients:`,
+    `- Top: ${config.topNotes.join(', ')}`,
+    `- Heart: ${config.heartNotes.join(', ')}`,
+    `- Base: ${config.baseNotes.join(', ')}`,
+    `- Base Diluent: ${config.carrier}`,
+    ``,
+    `Mixing & Maturation:`,
+    config.instructions,
+    ``,
+    `Notes: Clean formulation optimized for clarity, precise ratios, and smooth longevity.`
+  ].join('\n');
+
+  return text;
 }
 
-export function verifyDeterminism(grid: string[]): boolean {
-  const run1 = JSON.stringify(solveMaze(grid));
-  const run2 = JSON.stringify(solveMaze(grid));
-  const hash1 = createHash('sha256').update(run1).digest('hex');
-  const hash2 = createHash('sha256').update(run2).digest('hex');
-  return hash1 === hash2;
+export function validateEntry(text: string): boolean {
+  const buffer = Buffer.from(text, 'utf-8');
+  const charCount = text.length;
+  return charCount >= 1 && charCount <= 800 && buffer.length > 0;
 }
 
 export async function main(): Promise<void> {
-  console.log('Memulai simulasi maze blitz solver...');
-  const sampleMaze = [
-    'S . . . .',
-    '. # # # .',
-    '. . . # E',
-    '# # . . .',
-    '# # # # #'
-  ];
+  const outputDir = path.resolve('/output');
+  const outputPath = path.join(outputDir, 'entry.txt');
 
-  const result = solveMaze(sampleMaze);
-  console.log('Hasil Jalur:', result.path);
-  console.log('Jarak:', result.distance);
-  console.log('Waktu CPU (µs):', result.cpuTimeUs);
+  try {
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
 
-  const isDeterministic = verifyDeterminism(sampleMaze);
-  console.log('Verifikasi Deterministik:', isDeterministic);
-  if (!isDeterministic) {
+    const recipeText = generateCocoCopycatRecipe();
+
+    if (!validateEntry(recipeText)) {
+      throw new Error('Generated entry failed validation constraints (1-800 chars UTF-8).');
+    }
+
+    fs.writeFileSync(outputPath, recipeText, 'utf-8');
+    console.log(`Successfully generated and wrote entry to ${outputPath}`);
+    console.log(`Character count: ${recipeText.length}`);
+  } catch (error) {
+    console.error('Error executing main process:', error);
     process.exit(1);
   }
-  console.log('Semua pengujian berhasil dijalankan.');
 }
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('Terjadi kesalahan:', err);
-    process.exit(1);
-  });
+  main();
 }

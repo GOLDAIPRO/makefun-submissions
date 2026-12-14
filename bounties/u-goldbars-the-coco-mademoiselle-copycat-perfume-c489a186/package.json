@@ -1,0 +1,15 @@
+{
+  "name": "u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Coco Mademoiselle Copycat Perfume Recipe Contest",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

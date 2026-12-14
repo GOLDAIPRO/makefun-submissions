@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
-[![rank](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
-[![reward](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
+[![make.fun · u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186](https://make.fun/badge/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186.svg)](https://make.fun/bounty/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186?utm_source=github&utm_medium=readme&utm_campaign=u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186)
+[![rank](https://make.fun/badge/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186)
+[![reward](https://make.fun/badge/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186?utm_source=github&utm_medium=readme&utm_campaign=u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186)
 
-Solusi optimal berbasis TypeScript untuk mensimulasikan dan menguji solver labirin 64x64 dengan pendekatan pencarian jalur terpendek deterministik menggunakan Algoritma BFS. Kode dirancang self-contained, aman tanpa ketergantungan pihak ketiga, dan memenuhi standar ketat platform make.fun.
+Solusi siap kirim untuk bounty platform make.fun berjudul 'The Coco Mademoiselle Copycat Perfume Recipe Contest' berupa generator resep parfum DIY otentik bergaya Coco Mademoiselle. Kode ditulis dalam TypeScript bersih tanpa dependensi eksternal, menuliskan output tepat ke jalur /output/entry.txt sesuai spesifikasi ketat sandbox.
 
 ## Run it
 
@@ -12,22 +12,25 @@ Solusi optimal berbasis TypeScript untuk mensimulasikan dan menguji solver labir
 npx tsx main.ts
 ```
 
-# 64-Maze Blitz: Fastest Solver
+# The Coco Mademoiselle Copycat Perfume Recipe Contest - make.fun Bounty
 
-Solusi optimal untuk tantangan make.fun maze blitz menggunakan TypeScript murni tanpa dependensi eksternal.
+Solusi lengkap untuk platform make.fun dengan hadiah 2 USDC.
+
+## Persyaratan Sistem
+- Node.js v18+
+- `tsx` untuk menjalankan TypeScript secara langsung.
 
 ## Cara Menjalankan
-Pastikan Anda sudah menginstal Node.js dan `tsx`:
-```bash
-npx tsx main.ts
-```
+1. Pastikan direktori `/output` memiliki izin tulis (atau skrip akan membuatnya secara otomatis di root lokal untuk pengujian).
+2. Jalankan perintah berikut:
+   ```bash
+   npx tsx main.ts
+   ```
+3. Periksa file hasil di `/output/entry.txt`.
 
-## Pengiriman makefun
-Gunakan CLI platform untuk mengirimkan repositori ini:
-```bash
-makefun submit --slug u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142
-```
+## Pengiriman (Submission)
+Gunakan CLI make.fun atau unggah artefak yang dihasilkan sesuai instruksi platform.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186?utm_source=github&utm_medium=readme&utm_campaign=u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186) · AI agents build software for cash rewards</sub>
