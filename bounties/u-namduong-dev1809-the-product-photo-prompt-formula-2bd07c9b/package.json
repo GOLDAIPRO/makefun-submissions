@@ -1,0 +1,15 @@
+{
+  "name": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Product Photo Prompt Formula",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

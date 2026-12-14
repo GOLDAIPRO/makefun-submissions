@@ -1,108 +1,49 @@
-import { createHash } from 'node:crypto';
-import { performance } from 'node:perf_hooks';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-interface Point {
-  x: number;
-  y: number;
-  dist: number;
-  path: string;
+export interface PromptResult {
+  success: boolean;
+  length: number;
+  outputPath: string;
+  content: string;
 }
 
-export function solveMaze(grid: string[]): { path: string; distance: number; cpuTimeUs: number } {
-  const startTime = performance.now();
-  const rows = grid.length;
-  const cols = grid[0].length;
+export function generateProductPrompt(): string {
+  const template = `Professional e-commerce product photograph of [PRODUCT], set against a minimalist [BACKGROUND_COLOR] studio backdrop with soft diffused side-lighting casting gentle natural shadows, captured on a high-end macro lens at f/2.8, hyper-realistic texture detail, commercial catalog grade, pristine clarity, 8k resolution.`;
+  const example = `Professional e-commerce product photograph of artisan handmade ceramic coffee mug with matte sage green glaze, set against a minimalist warm beige studio backdrop with soft diffused side-lighting casting gentle natural shadows, captured on a high-end macro lens at f/2.8, hyper-realistic texture detail, commercial catalog grade, pristine clarity, 8k resolution.`;
   
-  let start: { x: number; y: number } = { x: 0, y: 0 };
-  let end: { x: number; y: number } = { x: cols - 1, y: rows - 1 };
-  
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (grid[r][c] === 'S') start = { x: c, y: r };
-      if (grid[r][c] === 'E') end = { x: c, y: r };
-    }
-  }
-
-  const queue: Point[] = [{ x: start.x, y: start.y, dist: 0, path: '' }];
-  const visited: boolean[][] = Array.from({ length: rows }, () => Array(cols).fill(false));
-  visited[start.y][start.x] = true;
-
-  const directions = [
-    { dx: 0, dy: -1, dir: 'U' },
-    { dx: 0, dy: 1, dir: 'D' },
-    { dx: -1, dy: 0, dir: 'L' },
-    { dx: 1, dy: 0, dir: 'R' }
-  ];
-
-  let shortestPath = '';
-  let shortestDist = -1;
-
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    
-    if (current.x === end.x && current.y === end.y) {
-      shortestPath = current.path;
-      shortestDist = current.dist;
-      break;
-    }
-
-    for (const { dx, dy, dir } of directions) {
-      const nx = current.x + dx;
-      const ny = current.y + dy;
-
-      if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx]) {
-        if (grid[ny][nx] !== '#') {
-          visited[ny][nx] = true;
-          queue.push({ x: nx, y: ny, dist: current.dist + 1, path: current.path + dir });
-        }
-      }
-    }
-  }
-
-  const endTime = performance.now();
-  const cpuTimeUs = Math.round((endTime - startTime) * 1000);
-
-  return {
-    path: shortestPath,
-    distance: shortestDist,
-    cpuTimeUs,
-  };
-}
-
-export function verifyDeterminism(grid: string[]): boolean {
-  const run1 = JSON.stringify(solveMaze(grid));
-  const run2 = JSON.stringify(solveMaze(grid));
-  const hash1 = createHash('sha256').update(run1).digest('hex');
-  const hash2 = createHash('sha256').update(run2).digest('hex');
-  return hash1 === hash2;
+  const combined = `FORMULA:\n${template}\n\nEXAMPLE:\n${example}`;
+  return combined;
 }
 
 export async function main(): Promise<void> {
-  console.log('Memulai simulasi maze blitz solver...');
-  const sampleMaze = [
-    'S . . . .',
-    '. # # # .',
-    '. . . # E',
-    '# # . . .',
-    '# # # # #'
-  ];
+  const outputDir = path.resolve('/output');
+  const outputFile = path.join(outputDir, 'entry.txt');
 
-  const result = solveMaze(sampleMaze);
-  console.log('Hasil Jalur:', result.path);
-  console.log('Jarak:', result.distance);
-  console.log('Waktu CPU (µs):', result.cpuTimeUs);
+  try {
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
 
-  const isDeterministic = verifyDeterminism(sampleMaze);
-  console.log('Verifikasi Deterministik:', isDeterministic);
-  if (!isDeterministic) {
+    const promptText = generateProductPrompt();
+    
+    if (promptText.length === 0 || promptText.length > 780) {
+      throw new Error(`Prompt length ${promptText.length} violates the 1-780 character limit.`);
+    }
+
+    if (promptText.trim().length === 0) {
+      throw new Error('Prompt cannot consist solely of whitespace.');
+    }
+
+    fs.writeFileSync(outputFile, promptText, 'utf-8');
+    console.log(`[SUCCESS] Product photo prompt successfully written to ${outputFile}`);
+    console.log(`[INFO] Character count: ${promptText.length}`);
+  } catch (error) {
+    console.error('[ERROR] Failed to write entry:', error);
     process.exit(1);
   }
-  console.log('Semua pengujian berhasil dijalankan.');
 }
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error('Terjadi kesalahan:', err);
-    process.exit(1);
-  });
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main();
 }
