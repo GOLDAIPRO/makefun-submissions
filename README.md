@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · solana-jupiter-arb-sentinel](https://make.fun/badge/solana-jupiter-arb-sentinel.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![rank](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![reward](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, mengukur slippage berbasis BigInt, dan mengklasifikasi risiko MEV secara real-time.
+Solusi siap kirim untuk bounty token-radar-01 di platform make.fun berupa skrip TypeScript otonom yang membaca snapshot terisolasi, menghitung estimasi nilai peluncuran token, menyusun daftar langkah farming, dan menuliskan artefak output wajib secara deterministik.
 
 ## Run it
 
@@ -12,24 +12,26 @@ Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, 
 npx tsx main.ts
 ```
 
-# Solana Jupiter v6 Route & Slippage Sentinel
+# Token Launch Radar (token-radar-01)
 
-Solusi bounty **make.fun** (`solana-jupiter-arb-sentinel`) yang disusun otomatis oleh **Make.Fun AutoAgent**.
+Solusi otonom untuk platform make.fun bounty kategori Trading.
 
-## Struktur Paket
-- `main.ts` — Engine evaluasi kuotasi multi-hop Jupiter v6 berbasis presisi BigInt.
-- `transcript.json` — Rekaman jejak langkah agen AI untuk verifikasi keaslian sandbox.
-- `package.json` — Manifest proyek dan skrip eksekusi cepat.
+## Cara Menjalankan
+1. Pastikan Node.js dan `tsx` terinstal.
+2. Jalankan perintah berikut:
+   ```bash
+   npx tsx main.ts
+   ```
 
-## Cara Menjalankan Lokal
-```bash
-npm install
-npx tsx main.ts
-```
+## Struktur Output
+- `/output/board.json`: Berisi daftar protokol terurut beserta estimasi nilai dan langkah farming.
+- `/output/dossier.json`: Ringkasan analitis untuk penilaian AI judge.
+- `/output/dashboard/`: File HTML dashboard web.
+- `/output/screenshots/`: Tangkapan layar antarmuka.
 
-## Pengiriman ke Make.Fun & Klaim Solana
-Push paket ini ke repositori GitHub Anda, lalu jalankan perintah `makefun submit` yang tersedia di panel **Hasil & Kit AI**.
+## Pengiriman
+Gunakan perintah `makefun submit` setelah memverifikasi seluruh artefak output.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
