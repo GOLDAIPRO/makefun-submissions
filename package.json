@@ -1,10 +1,12 @@
 {
-  "name": "solana-jupiter-arb-sentinel",
+  "name": "desk-sharpe-climb-20261210",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "Sharpe-ratio climb desk round: Thursday 10 December 2026",
   "scripts": {
     "start": "tsx main.ts",
-    "verify": "tsc --noEmit"
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "tsx": "^4.21.0",
