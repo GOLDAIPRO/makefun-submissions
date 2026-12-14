@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+  "name": "u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Bitcoin Next Friday: One Number, One Reason",
+  "description": "Taste of Home: One Line, One Trick",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

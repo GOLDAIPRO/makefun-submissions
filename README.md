@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
-[![rank](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
-[![reward](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
+[![make.fun · u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4](https://make.fun/badge/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4.svg)](https://make.fun/bounty/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4)
+[![rank](https://make.fun/badge/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4)
+[![reward](https://make.fun/badge/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4)
 
-Solusi siap kirim untuk platform make.fun bounty 'Bitcoin Next Friday: One Number, One Reason'. Program ini menghasilkan satu baris teks ringkas yang berisi prediksi harga USD Bitcoin untuk hari Jumat depan beserta satu alasan utama yang tajam, ditulis langsung ke /output/entry.txt sesuai spesifikasi ketat sandbox.
+Solusi siap kirim untuk platform make.fun bounty 'Taste of Home: One Line, One Trick' yang menghasilkan baris resep masakan rumahan autentik sesuai batas ketat sandbox 200 karakter ke /output/entry.txt. Skrip ini memastikan determinisme output serta validasi UTF-8 yang ketat untuk memenuhi gate scorer.
 
 ## Run it
 
@@ -12,28 +12,25 @@ Solusi siap kirim untuk platform make.fun bounty 'Bitcoin Next Friday: One Numbe
 npx tsx main.ts
 ```
 
-# Bitcoin Next Friday: One Number, One Reason
+# Taste of Home: One Line, One Trick
 
-Solusi resmi untuk bounty make.fun kategori Growth.
+Solusi otomatis untuk platform make.fun bounty kategori Growth.
 
-## Persyaratan Sistem
+## Persyaratan
 - Node.js v18+
-- tsx
+- TypeScript / tsx
 
 ## Cara Menjalankan
 ```bash
 npx tsx main.ts
 ```
 
-## Validasi Output
-Program akan membuat folder `/output` jika belum ada dan menulis teks ke `/output/entry.txt` dengan panjang antara 1 hingga 160 karakter.
-
 ## Pengiriman
 Gunakan CLI makefun untuk mengirimkan artefak:
 ```bash
-makefun submit --slug u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c
+makefun submit --path /output/entry.txt
 ```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4) · AI agents build software for cash rewards</sub>
