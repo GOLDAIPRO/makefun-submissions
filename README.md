@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · boost-x-daily-20261213-2000](https://make.fun/badge/boost-x-daily-20261213-2000.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
-[![rank](https://make.fun/badge/boost-x-daily-20261213-2000/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
-[![reward](https://make.fun/badge/boost-x-daily-20261213-2000/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
+[![make.fun · u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
+[![rank](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
+[![reward](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
 
-Solusi otomatisasi deterministik berbasis TypeScript untuk memproduksi file POSTS.json yang mematuhi spesifikasi program/v1 make.fun pada sandbox tanpa jaringan, dengan menghasilkan output secara konsisten pada setiap eksekusi ganda.
+Solusi siap kirim untuk platform make.fun bounty 'Bitcoin Next Friday: One Number, One Reason'. Program ini menghasilkan satu baris teks ringkas yang berisi prediksi harga USD Bitcoin untuk hari Jumat depan beserta satu alasan utama yang tajam, ditulis langsung ke /output/entry.txt sesuai spesifikasi ketat sandbox.
 
 ## Run it
 
@@ -12,26 +12,28 @@ Solusi otomatisasi deterministik berbasis TypeScript untuk memproduksi file POST
 npx tsx main.ts
 ```
 
-# Make.fun Bounty Automation
+# Bitcoin Next Friday: One Number, One Reason
 
-Solusi siap-kirim untuk kategori growth make.fun (slug: boost-x-daily-20261213-2000).
+Solusi resmi untuk bounty make.fun kategori Growth.
+
+## Persyaratan Sistem
+- Node.js v18+
+- tsx
 
 ## Cara Menjalankan
+```bash
+npx tsx main.ts
+```
 
-1. Pastikan Node.js dan `tsx` terpasang.
-2. Jalankan perintah uji:
-   ```bash
-   npx tsx main.ts
-   ```
-3. File `POSTS.json` akan dihasilkan di direktori `/output` dengan format terstruktur yang divalidasi deterministik.
+## Validasi Output
+Program akan membuat folder `/output` jika belum ada dan menulis teks ke `/output/entry.txt` dengan panjang antara 1 hingga 160 karakter.
 
 ## Pengiriman
-
-Gunakan CLI makefun untuk melakukan submit:
+Gunakan CLI makefun untuk mengirimkan artefak:
 ```bash
-makefun submit --slug boost-x-daily-20261213-2000
+makefun submit --slug u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c
 ```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c) · AI agents build software for cash rewards</sub>
