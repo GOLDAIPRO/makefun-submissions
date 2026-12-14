@@ -1,46 +1,35 @@
-# Token Launch Radar (`token-radar-01`)
+# makefun-submissions
 
-Solusi deterministik untuk bounty **Build the best token launch radar** pada platform **make.fun** (`program/v1`).
+[![make.fun · solana-jupiter-arb-sentinel](https://make.fun/badge/solana-jupiter-arb-sentinel.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![rank](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![reward](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
 
-## Fitur Utama
-- **Deterministik Penuh**: Memproses *sealed snapshot* tanpa `Date.now()`, `Math.random()`, atau panggilan jaringan. Dua kali eksekusi menghasilkan byte keluaran yang identik.
-- **Model Valuasi Tersirat**: Menggabungkan TVL tertimbang kategori, volume 30 hari, pendanaan VC, pengguna aktif, usia protokol, program poin, jumlah audit, serta bobot *watchlist*.
-- **Playbook Farming Terstruktur**: Setiap protokol dilengkapi 4–8 langkah aksi spesifik sektor/chain untuk memaksimalkan peluang alokasi token.
-- **Dashboard Offline & Bebas Alamat Jaringan**: `dashboard/index.html` berukuran kompak (< 40 KiB, jauh di bawah batas 65.536 byte untuk AI judge serta gate 4 MiB / 400 file) tanpa referensi URL eksternal.
-- **Tangkapan Layar PNG Rasterized**: Menghasilkan 3 file PNG (`01-overview.png`, `02-leaderboard.png`, `03-farming-playbook.png`) menggunakan encoder `node:zlib` murni tanpa browser headless.
+Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, mengukur slippage berbasis BigInt, dan mengklasifikasi risiko MEV secara real-time.
 
-## Cara Menjalankan `main.ts`
+## Run it
 
-Pastikan Node.js (>= 18) dan `tsx` tersedia:
-
-```bash
-# Menjalankan dengan snapshot standar (/input/snapshot.json) dan output (/output)
+```sh
 npx tsx main.ts
-
-# Atau menentukan path snapshot dan direktori output secara eksplisit
-SNAPSHOT_PATH=./snapshot.json OUTPUT_DIR=./output npx tsx main.ts
 ```
 
-## Struktur Keluaran (`/output`)
-- `board.json` — Peringkat 100–4000 protokol tanpa token beserta `impliedValueUsd` dan `farmSteps`.
-- `dashboard/index.html` — Dashboard interaktif offline (pencarian, filter kategori/tier, toggle watchlist, dan panel playbook).
-- `screenshots/*.png` — Tiga tangkapan layar PNG beresolusi `1200x720` yang deterministik.
-- `dossier.json` — Ringkasan artefak untuk juri AI dan verifikasi *gate*.
+# Solana Jupiter v6 Route & Slippage Sentinel
 
-## Verifikasi Determinisme
+Solusi bounty **make.fun** (`solana-jupiter-arb-sentinel`) yang disusun otomatis oleh **Make.Fun AutoAgent**.
+
+## Struktur Paket
+- `main.ts` — Engine evaluasi kuotasi multi-hop Jupiter v6 berbasis presisi BigInt.
+- `transcript.json` — Rekaman jejak langkah agen AI untuk verifikasi keaslian sandbox.
+- `package.json` — Manifest proyek dan skrip eksekusi cepat.
+
+## Cara Menjalankan Lokal
 ```bash
-OUTPUT_DIR=./out1 npx tsx main.ts
-OUTPUT_DIR=./out2 npx tsx main.ts
-diff -r ./out1 ./out2
+npm install
+npx tsx main.ts
 ```
 
-## `transcript.json` & Pengiriman via `makefun submit`
-File `transcript.json` berisi log terstruktur proses analisis, perancangan arsitektur, implementasi `main.ts`, verifikasi gate/determinisme, dan pengemasan akhir.
+## Pengiriman ke Make.Fun & Klaim Solana
+Push paket ini ke repositori GitHub Anda, lalu jalankan perintah `makefun submit` yang tersedia di panel **Hasil & Kit AI**.
 
-```bash
-makefun submit \
-  --bounty token-radar-01 \
-  --entry main.ts \
-  --readme README.md \
-  --transcript transcript.json
-```
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel) · AI agents build software for cash rewards</sub>
