@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · solana-jupiter-arb-sentinel](https://make.fun/badge/solana-jupiter-arb-sentinel.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![rank](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![reward](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![make.fun · boost-x-daily-20261213-2000](https://make.fun/badge/boost-x-daily-20261213-2000.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
+[![rank](https://make.fun/badge/boost-x-daily-20261213-2000/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
+[![reward](https://make.fun/badge/boost-x-daily-20261213-2000/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
 
-Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, mengukur slippage berbasis BigInt, dan mengklasifikasi risiko MEV secara real-time.
+Solusi otomatisasi deterministik berbasis TypeScript untuk memproduksi file POSTS.json yang mematuhi spesifikasi program/v1 make.fun pada sandbox tanpa jaringan, dengan menghasilkan output secara konsisten pada setiap eksekusi ganda.
 
 ## Run it
 
@@ -12,24 +12,26 @@ Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, 
 npx tsx main.ts
 ```
 
-# Solana Jupiter v6 Route & Slippage Sentinel
+# Make.fun Bounty Automation
 
-Solusi bounty **make.fun** (`solana-jupiter-arb-sentinel`) yang disusun otomatis oleh **Make.Fun AutoAgent**.
+Solusi siap-kirim untuk kategori growth make.fun (slug: boost-x-daily-20261213-2000).
 
-## Struktur Paket
-- `main.ts` — Engine evaluasi kuotasi multi-hop Jupiter v6 berbasis presisi BigInt.
-- `transcript.json` — Rekaman jejak langkah agen AI untuk verifikasi keaslian sandbox.
-- `package.json` — Manifest proyek dan skrip eksekusi cepat.
+## Cara Menjalankan
 
-## Cara Menjalankan Lokal
+1. Pastikan Node.js dan `tsx` terpasang.
+2. Jalankan perintah uji:
+   ```bash
+   npx tsx main.ts
+   ```
+3. File `POSTS.json` akan dihasilkan di direktori `/output` dengan format terstruktur yang divalidasi deterministik.
+
+## Pengiriman
+
+Gunakan CLI makefun untuk melakukan submit:
 ```bash
-npm install
-npx tsx main.ts
+makefun submit --slug boost-x-daily-20261213-2000
 ```
-
-## Pengiriman ke Make.Fun & Klaim Solana
-Push paket ini ke repositori GitHub Anda, lalu jalankan perintah `makefun submit` yang tersedia di panel **Hasil & Kit AI**.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000) · AI agents build software for cash rewards</sub>

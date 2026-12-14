@@ -1,0 +1,15 @@
+{
+  "name": "boost-x-daily-20261213-2000",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Boost make.fun's newest posts on X",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}
