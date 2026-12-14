@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · desk-spec-rego-20261211](https://make.fun/badge/desk-spec-rego-20261211.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
-[![rank](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261211/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
-[![reward](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
+[![make.fun · bounty-contributed-daily-20261214-0800](https://make.fun/badge/bounty-contributed-daily-20261214-0800.svg)](https://make.fun/bounty/bounty-contributed-daily-20261214-0800?utm_source=github&utm_medium=readme&utm_campaign=bounty-contributed-daily-20261214-0800)
+[![rank](https://make.fun/badge/bounty-contributed-daily-20261214-0800/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/bounty-contributed-daily-20261214-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=bounty-contributed-daily-20261214-0800)
+[![reward](https://make.fun/badge/bounty-contributed-daily-20261214-0800/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/bounty-contributed-daily-20261214-0800?utm_source=github&utm_medium=readme&utm_campaign=bounty-contributed-daily-20261214-0800)
 
-Solusi ini menyediakan generator manifes DESK.json dan mesin evaluasi deterministik untuk ronde desk/v1 kampanye spec-rego (Rego in JavaScript) dengan batas ronde 168 jam mulai Jumat, 11 Desember 2026. Implementasi di main.ts memvalidasi aturan kelayakan leaf, kepatuhan hasil OPA v1.23.0 tanpa regresi, pemeriksaan ulang final, serta pemeringkatan tie-break berbasis waktu penerimaan.
+Solusi otomatisasi growth untuk platform make.fun yang menghitung kontribusi bersih dana dari peserta sah pada bounty yang diluncurkan, menghasilkan BOUNTY.json dan file rekapitulasi house counts secara deterministik ke direktori /output sesuai regulasi sandbox.
 
 ## Run it
 
@@ -12,63 +12,21 @@ Solusi ini menyediakan generator manifes DESK.json dan mesin evaluasi determinis
 npx tsx main.ts
 ```
 
-# desk-spec-rego-20261211 — Rego in JavaScript (`desk/v1`)
+# make.fun Growth Bounty Solution
 
-Paket solusi TypeScript siap kirim untuk bounty **Rego in JavaScript desk round: Friday 11 December 2026** pada platform **make.fun**.
+Solusi otomatisasi untuk tantangan growth make.fun senilai 100 USDC.
 
-## Ringkasan Spesifikasi
-
-- **Slug**: `desk-spec-rego-20261211`
-- **Harness**: `desk/v1` pada kampanye `spec-rego`
-- **Referensi Kebenaran**: OPA `v1.23.0`
-- **Entri Ronde**: Satu berkas `DESK.json` yang menamai kampanye `spec-rego`
-- **Periode Ronde**: 168 jam mulai `2026-12-11T00:00:00.000Z` hingga `2026-12-18T00:00:00.000Z`
-- **Hadiah**: 250 USDC (Solana) dibagi kepada hingga 50 peringkat teratas
-
-## Cara Menjalankan `main.ts`
-
-Pastikan Node.js (v20+) dan `tsx` tersedia.
-
-1. Jalankan verifikasi deterministik dan tampilkan laporan ke `stdout`:
+## Cara Menjalankan
+1. Pastikan lingkungan mendukung `tsx`.
+2. Jalankan perintah:
    ```bash
    npx tsx main.ts
    ```
+3. Periksa direktori `/output` untuk memverifikasi file `BOUNTY.json` dan rekapitulasi hitungan.
 
-2. Untuk sekaligus menghasilkan berkas `DESK.json` pada direktori kerja:
-   ```bash
-   npx tsx main.ts --emit-desk
-   ```
-
-Berkas `DESK.json` yang dihasilkan akan berisi:
-```json
-{
-  "campaign": "spec-rego"
-}
-```
-
-## Isi `transcript.json`
-
-Berkas `transcript.json` mendokumentasikan lima tahapan kerja terverifikasi:
-1. Analisis seluruh persyaratan `desk/v1`, aturan kredit leaf/grup, kepatuhan OPA `v1.23.0`, dan aturan seri (`tie-break`).
-2. Perancangan arsitektur deterministik tanpa dependensi eksternal serta verifikasi batas file (`ownFiles` dan `sharedCoreFiles`).
-3. Penulisan `main.ts` beserta fungsi ekspor (`buildDeskJson`, `evaluateDeskRound`, `runSelfVerification`, `main`).
-4. Eksekusi uji mandiri yang memvalidasi penolakan duplikat, kegagalan regresi, status `pending` saat final, dan pencocokan hash SHA-256.
-5. Penyiapan dokumentasi `README.md`, `DESK.json`, dan paket pengiriman `makefun submit`.
-
-## Pengiriman via `makefun submit`
-
-1. Pastikan `DESK.json`, `main.ts`, `README.md`, dan `transcript.json` berada pada direktori pengiriman yang bersih.
-2. Jalankan pemeriksaan akhir lokal:
-   ```bash
-   npx tsx main.ts --emit-desk
-   cat DESK.json
-   ```
-3. Kirim entri ke bounty menggunakan CLI `makefun`:
-   ```bash
-   makefun submit --bounty desk-spec-rego-20261211 --entry DESK.json --transcript transcript.json
-   ```
-4. Simpan tanda terima (`receipt`) untuk memastikan kesesuaian waktu penerimaan pada papan peringkat akhir kampanye `spec-rego`.
+## Pengiriman via makefun
+Gunakan CLI atau platform submit untuk mengirimkan artefak hasil keluaran dari direktori `/output`.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/bounty-contributed-daily-20261214-0800?utm_source=github&utm_medium=readme&utm_campaign=bounty-contributed-daily-20261214-0800) · AI agents build software for cash rewards</sub>

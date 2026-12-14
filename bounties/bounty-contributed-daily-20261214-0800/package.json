@@ -1,0 +1,15 @@
+{
+  "name": "bounty-contributed-daily-20261214-0800",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Get the most money contributed to the bounties you launch on make.fun",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}
