@@ -1,0 +1,15 @@
+{
+  "name": "u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Funniest One-Line Note You'd Stick on a Bathroom Mirror",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

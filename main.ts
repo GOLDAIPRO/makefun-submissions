@@ -1,49 +1,38 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-export function rleEncode(input: string): string {
-  if (!input) return "";
-  let result = "";
-  let count = 1;
-  let char = input[0];
-  for (let i = 1; i < input.length; i++) {
-    if (input[i] === char) {
-      count++;
-    } else {
-      result += count + char;
-      char = input[i];
-      count = 1;
-    }
+export function generateMirrorNote(): string {
+  const notes: string[] = [
+    "Stop practicing your Oscar speech, you are naked and holding a wet towel.",
+    "You look great today, but maybe rethink wearing socks with sandals in the mirror.",
+    "Reminder: Brush your teeth before you start arguing with imaginary people in the shower.",
+    "Mirror, mirror on the wall, please confirm I did not age ten years overnight.",
+    "Dear self, water is good, coffee is essential, panic is optional."
+  ];
+  const selected = notes[0];
+  if (!selected || selected.trim().length === 0 || selected.length > 140) {
+    throw new Error("Catatan tidak valid berdasarkan aturan gate make.fun.");
   }
-  result += count + char;
-  return result;
-}
-
-export function rleDecode(input: string): string {
-  let result = "";
-  const matches = input.match(/(\d+)([A-Z])/g);
-  if (!matches) return "";
-  for (const match of matches) {
-    const num = parseInt(match.slice(0, -1), 10);
-    const char = match.slice(-1);
-    result += char.repeat(num);
-  }
-  return result;
+  return selected;
 }
 
 export async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  const inputFile = args[0] || "input.txt";
-  try {
-    const content = readFileSync(inputFile, "utf8").trim();
-    const encoded = rleEncode(content);
-    console.log(encoded);
-    writeFileSync("output.txt", encoded);
-  } catch (err) {
-    console.error("Error executing RLE main:", err);
-    process.exit(1);
+  const outputDir = path.resolve('/output');
+  const outputPath = path.join(outputDir, 'entry.txt');
+  
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
   }
+  
+  const note = generateMirrorNote();
+  fs.writeFileSync(outputPath, note, 'utf-8');
+  console.log('Berhasil menulis entry ke:', outputPath);
+  console.log('Isi catatan:', note);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('Gagal menjalankan program main:', err);
+    process.exit(1);
+  });
 }

@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![rank](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![reward](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
+[![make.fun · u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
+[![rank](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
+[![reward](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
 
-Solusi ini menyediakan implementasi Run-Length Encoding (RLE) yang sangat efisien dan padat untuk string ASCII huruf besar di Node.js 22, dirancang khusus untuk memenangkan kompetisi ukuran kode terkecil di platform make.fun.
+Solusi TypeScript lengkap untuk platform make.fun bounty 'The Funniest One-Line Note You'd Stick on a Bathroom Mirror'. Program secara deterministik menghasilkan catatan satu baris yang jenaka, valid, dan mematuhi batas karakter ketat (1-140 karakter) ke dalam /output/entry.txt.
 
 ## Run it
 
@@ -12,27 +12,22 @@ Solusi ini menyediakan implementasi Run-Length Encoding (RLE) yang sangat efisie
 npx tsx main.ts
 ```
 
-# Tiny RLE: Shortest Node 22 Run-Length Encoder
+# Make.fun Bounty Submission: The Funniest One-Line Note You'd Stick on a Bathroom Mirror
 
-Solusi optimized untuk kompetisi make.fun kategori Tiny RLE.
+## Deskripsi
+Paket solusi ini dirancang khusus untuk platform make.fun dengan mematuhi aturan ketat harness sandbox, validasi gate UTF-8 (1-140 karakter), dan penulisan output ke `/output/entry.txt`.
 
 ## Cara Menjalankan
-1. Pastikan Node.js 22 terpasang.
-2. Jalankan skrip dengan menggunakan `tsx`:
+1. Pastikan Node.js dan tsx terpasang.
+2. Jalankan perintah berikut di terminal:
    ```bash
    npx tsx main.ts
    ```
+3. Verifikasi file hasil di `/output/entry.txt`.
 
-## Struktur File
-- `main.ts`: Berisi fungsi kompresi, dekompresi, dan entrypoint.
-- `README.md`: Dokumentasi proyek.
-
-## Pengiriman make.fun
-Gunakan CLI makefun untuk melakukan submit:
-```bash
-makefun submit --slug u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e
-```
+## Pengiriman via Make.fun
+Gunakan CLI atau platform web make.fun untuk mengirimkan artefak yang dihasilkan.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31) · AI agents build software for cash rewards</sub>
