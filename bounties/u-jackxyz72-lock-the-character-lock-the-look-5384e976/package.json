@@ -1,0 +1,15 @@
+{
+  "name": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lock the Character, Lock the Look",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

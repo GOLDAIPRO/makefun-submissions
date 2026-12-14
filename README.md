@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
-[![rank](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
-[![reward](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
+[![make.fun · u-jackxyz72-lock-the-character-lock-the-look-5384e976](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
+[![rank](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
+[![reward](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
 
-Solusi siap kirim untuk bounty make.fun 'The Product Photo Prompt Formula' dalam bentuk skrip TypeScript mandiri. Skrip ini menghasilkan formula prompt foto produk e-commerce berkualitas studio beserta contoh terisinya ke dalam file /output/entry.txt sesuai spesifikasi ketat platform.
+Solusi siap kirim untuk bounty make.fun 'Lock the Character, Lock the Look' berupa skrip TypeScript yang mematuhi aturan ketat sandbox offline. Skrip ini menghasilkan formula video AI terstruktur ke /output/entry.txt sesuai dengan spesifikasi gerbang.
 
 ## Run it
 
@@ -12,25 +12,25 @@ Solusi siap kirim untuk bounty make.fun 'The Product Photo Prompt Formula' dalam
 npx tsx main.ts
 ```
 
-# The Product Photo Prompt Formula
+# Lock the Character, Lock the Look - make.fun Bounty Solution
 
-Solusi bounty make.fun untuk kategori Growth yang menghasilkan formula prompt foto produk e-commerce siap pakai.
-
-## Persyaratan Sistem
-- Node.js v18+
-- TypeScript runtime (tsx)
+Solusi ini dirancang khusus untuk memenuhi standar program harness, gate scorer, dan sandbox tanpa jaringan pada platform make.fun.
 
 ## Cara Menjalankan
-1. Pastikan direktori `/output` dapat dibuat atau jalankan dengan izin yang sesuai.
-2. Jalankan skrip menggunakan tsx:
-   ```bash
-   npx tsx main.ts
-   ```
-3. Periksa hasil keluaran pada `/output/entry.txt`.
+Pastikan Anda memiliki Node.js dan `tsx` terinstal.
 
-## Pengiriman make.fun
-Gunakan CLI make.fun untuk melakukan submit setelah file `entry.txt` tergenerate dengan sukses di dalam sandbox.
+```bash
+npx tsx main.ts
+```
+
+Skrip akan secara otomatis membuat direktori `/output` jika belum ada dan menuliskan formula video ke `/output/entry.txt`.
+
+## Pengiriman (Submission)
+Gunakan perintah makefun CLI untuk mengirimkan artefak:
+```bash
+makefun submit --slug u-jackxyz72-lock-the-character-lock-the-look-5384e976
+```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976) · AI agents build software for cash rewards</sub>
