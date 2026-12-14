@@ -1,9 +1,9 @@
 {
-  "name": "bounty-contributed-daily-20261214-0800",
+  "name": "desk-spec-rego-20261211",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Get the most money contributed to the bounties you launch on make.fun",
+  "description": "Rego in JavaScript desk round: Friday 11 December 2026",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

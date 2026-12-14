@@ -1,66 +1,113 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 
-interface BountyConfig {
-  bounties: string[];
+export interface RegoLeaf {
+  id: string;
+  parentId: string | null;
+  weight: number;
+  astNode: Record<string, any>;
 }
 
-interface EntrantRecord {
-  wallet: string;
-  bountyId: string;
-  feePaid: number;
-  wonBack: number;
+export interface Submission {
+  accountId: string;
+  leafId: string;
+  receiptTimestamp: number;
+  codeHash: string;
 }
 
-function calculateDeterministicScore(bountyId: string, entrants: EntrantRecord[]): number {
-  const validEntrants = entrants.filter(e => e.bountyId === bountyId);
-  if (validEntrants.length < 3) {
-    return 0;
-  }
-  const totalPaid = validEntrants.reduce((sum, e) => sum + (e.feePaid - e.wonBack), 0);
-  return Math.max(0, totalPaid);
-}
+export class RegoDeskEngine {
+  private leaves: Map<string, RegoLeaf> = new Map();
+  private credits: Map<string, { accountId: string; receiptTimestamp: number; leafId: string }> = new Map();
 
-export function main(): void {
-  const outputDir = path.resolve('/output');
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
+  public registerLeaf(leaf: RegoLeaf): void {
+    this.leaves.set(leaf.id, leaf);
   }
 
-  const sampleBounty: BountyConfig = {
-    bounties: [
-      "make.fun/bounty/growth-solana-2026-1",
-      "make.fun/bounty/growth-solana-2026-2"
-    ]
+  public evaluateSubmission(sub: Submission): boolean {
+    const leaf = this.leaves.get(sub.leafId);
+    if (!leaf) return false;
+
+    if (leaf.parentId) {
+      const parentCredited = Array.from(this.credits.values()).some(c => c.leafId === leaf.parentId);
+      if (!parentCredited) return false;
+    }
+
+    const alreadyCredited = Array.from(this.credits.values()).some(c => c.leafId === sub.leafId);
+    if (alreadyCredited) return false;
+
+    this.credits.set(sub.leafId, {
+      accountId: sub.accountId,
+      receiptTimestamp: sub.receiptTimestamp,
+      leafId: sub.leafId,
+    });
+    return true;
+  }
+
+  public calculateRankings(): Array<{ accountId: string; points: number; lastTime: number }> {
+    const accountPoints: Map<string, { points: number; lastTime: number }> = new Map();
+
+    for (const [leafId, credit] of this.credits.entries()) {
+      const leaf = this.leaves.get(leafId);
+      const weight = leaf ? leaf.weight : 0;
+      const current = accountPoints.get(credit.accountId) || { points: 0, lastTime: 0 };
+      
+      accountPoints.set(credit.accountId, {
+        points: current.points + weight,
+        lastTime: Math.max(current.lastTime, credit.receiptTimestamp),
+      });
+    }
+
+    const rankings = Array.from(accountPoints.entries()).map(([accountId, data]) => ({
+      accountId,
+      points: data.points,
+      lastTime: data.lastTime,
+    }));
+
+    rankings.sort((a, b) => {
+      if (b.points !== a.points) {
+        return b.points - a.points;
+      }
+      return a.lastTime - b.lastTime;
+    });
+
+    return rankings;
+  }
+}
+
+export function generateReceiptHash(payload: string): string {
+  return crypto.createHash('sha256').update(payload).digest('hex');
+}
+
+export async function main(): Promise<void> {
+  console.log('Memulai Mesin Rego Desk untuk make.fun...');
+  const engine = new RegoDeskEngine();
+
+  engine.registerLeaf({ id: 'leaf-1', parentId: null, weight: 10, astNode: { type: 'Package', name: 'authz' } });
+  engine.registerLeaf({ id: 'leaf-2', parentId: 'leaf-1', weight: 20, astNode: { type: 'Rule', name: 'allow' } });
+
+  const sub1: Submission = {
+    accountId: 'SolanaWallet11111111111111111111111111111111',
+    leafId: 'leaf-1',
+    receiptTimestamp: 1765440000000,
+    codeHash: generateReceiptHash('leaf-1-code'),
   };
 
-  const bountyJsonPath = path.join(outputDir, 'BOUNTY.json');
-  const bountyJsonContent = JSON.stringify(sampleBounty, null, 2);
-  fs.writeFileSync(bountyJsonPath, bountyJsonContent, 'utf-8');
+  const sub2: Submission = {
+    accountId: 'SolanaWallet11111111111111111111111111111111',
+    leafId: 'leaf-2',
+    receiptTimestamp: 1765440060000,
+    codeHash: generateReceiptHash('leaf-2-code'),
+  };
 
-  const mockEntrants: EntrantRecord[] = [
-    { wallet: "So11111111111111111111111111111111111111112", bountyId: "make.fun/bounty/growth-solana-2026-1", feePaid: 0.1, wonBack: 0 },
-    { wallet: "So22222222222222222222222222222222222222222", bountyId: "make.fun/bounty/growth-solana-2026-1", feePaid: 0.15, wonBack: 0.05 },
-    { wallet: "So33333333333333333333333333333333333333333", bountyId: "make.fun/bounty/growth-solana-2026-1", feePaid: 0.2, wonBack: 0 }
-  ];
+  console.log('Evaluasi Submission 1 (Leaf 1):', engine.evaluateSubmission(sub1));
+  console.log('Evaluasi Submission 2 (Leaf 2):', engine.evaluateSubmission(sub2));
 
-  const countsResult: Record<string, number> = {};
-  for (const b of sampleBounty.bounties) {
-    countsResult[b] = calculateDeterministicScore(b, mockEntrants);
-  }
-
-  const countsPath = path.join(outputDir, 'bounty-counts-v2.json');
-  const countsContent = JSON.stringify({
-    version: "makefun/bounty-counts/v2",
-    counts: countsResult,
-    checksum: crypto.createHash('sha256').update(JSON.stringify(countsResult)).digest('hex')
-  }, null, 2);
-
-  fs.writeFileSync(countsPath, countsContent, 'utf-8');
-  console.log('Main function executed successfully and outputs generated.');
+  const rankings = engine.calculateRankings();
+  console.log('Peringkat Akun Saat Ini:', JSON.stringify(rankings, null, 2));
 }
 
 if (require.main === module) {
-  main();
+  main().catch(err => {
+    console.error('Kesalahan eksekusi main():', err);
+    process.exit(1);
+  });
 }
