@@ -1,0 +1,15 @@
+{
+  "name": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "When the Mountain Calls: The ASCII Roguelike",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

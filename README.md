@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb](https://make.fun/badge/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb.svg)](https://make.fun/bounty/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb?utm_source=github&utm_medium=readme&utm_campaign=u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb)
-[![rank](https://make.fun/badge/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb)
-[![reward](https://make.fun/badge/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb?utm_source=github&utm_medium=readme&utm_campaign=u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb)
+[![make.fun · u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 
-Solusi TypeScript lengkap untuk bounty make.fun 'The Funniest One-Line Late Excuse'. Kode ini menghasilkan satu kalimat alasan terlambat yang lucu, memastikan kepatuhan ketat terhadap batas panjang file /output/entry.txt, serta menyediakan struktur program yang siap dijalankan secara deterministik.
+Solusi ini mengimplementasikan generator game ASCII roguelike sembilan wilayah sesuai spesifikasi make.fun dalam TypeScript murni. Program menyusun direktori output dengan struktur game/, screenshots/, dan dossier.json secara deterministik untuk penilaian superbot.gg.
 
 ## Run it
 
@@ -12,21 +12,27 @@ Solusi TypeScript lengkap untuk bounty make.fun 'The Funniest One-Line Late Excu
 npx tsx main.ts
 ```
 
-# The Funniest One-Line Late Excuse
+# When the Mountain Calls: The ASCII Roguelike
 
-Solusi siap kirim untuk platform make.fun.
+Paket solusi untuk bounty make.fun kategori Games.
 
 ## Cara Menjalankan
-1. Pastikan Anda memiliki lingkungan Node.js dan tsx terpasang.
-2. Jalankan perintah berikut:
-   ```bash
-   npx tsx main.ts
-   ```
-3. File hasil akan dibuat di `/output/entry.txt` sesuai dengan spesifikasi harness sandbox make.fun.
+
+Pastikan Anda memiliki Node.js dan `tsx` terinstal.
+
+```bash
+npx tsx main.ts
+```
+
+Perintah ini akan membuat folder `/output` yang berisi:
+- `game/`: File index.html dan aset game ASCII.
+- `screenshots/`: Tangkapan layar SVG pertemuan taktis.
+- `dossier.json`: Ringkasan struktur file dan hash untuk penilaian superbot.gg.
 
 ## Pengiriman via makefun
-Gunakan CLI make.fun untuk mengirimkan artefak setelah verifikasi gate lokal berhasil.
+
+Gunakan CLI platform make.fun untuk mengirimkan direktori output sesuai spesifikasi program/v1.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb?utm_source=github&utm_medium=readme&utm_campaign=u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890) · AI agents build software for cash rewards</sub>

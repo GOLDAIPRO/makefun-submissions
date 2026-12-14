@@ -1,9 +1,9 @@
 {
-  "name": "u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb",
+  "name": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The Funniest One-Line Late Excuse",
+  "description": "When the Mountain Calls: The ASCII Roguelike",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"
