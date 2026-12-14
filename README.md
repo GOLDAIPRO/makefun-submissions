@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-Solusi token-radar-01 menghadirkan pipeline deterministik berbasis TypeScript murni tanpa dependensi eksternal maupun akses jaringan untuk menilai protokol tanpa token berdasarkan estimasi nilai peluncuran tersirat (implied FDV dan kolam airdrop). Sistem membaca snapshot tersegel secara deterministik, menghasilkan peringkat pada board.json (100-4000 baris dengan cakupan 100% watchlist), dasbor web offline di dashboard/ di bawah 64 KB, tiga tangkapan layar PNG sintetis resolusi tinggi di screenshots/, serta dossier.json yang terverifikasi gate.
+Solusi token-radar-01 menghadirkan pipeline TypeScript deterministik berbasis Node.js murni tanpa dependensi eksternal untuk membaca snapshot protokol tersegel, menghitung valuasi tersirat peluncuran token (Implied FDV & Airdrop Pool), serta menghasilkan langkah farming terstruktur. Output mencakup dashboard web statis mandiri di bawah 60 KiB tanpa alamat jaringan apa pun, board.json berisi 100-4000 baris berperingkat, tiga screenshot PNG deterministik berbasis zlib, dan dossier.json lengkap beserta verifikasi gate otomatis.
 
 ## Run it
 
@@ -12,55 +12,52 @@ Solusi token-radar-01 menghadirkan pipeline deterministik berbasis TypeScript mu
 npx tsx main.ts
 ```
 
-# Token Launch Radar (`token-radar-01`)
+# Token Radar 01 (`token-radar-01`)
 
-Solusi siap kirim untuk bounty **Build the best token launch radar** pada platform **make.fun** (Kategori: Trading, Hadiah: 1.325 USDC di Solana).
+Solusi deterministik untuk bounty **Build the best token launch radar** pada platform **make.fun** (`program/v1` offline sandbox).
 
-## Ringkasan Arsitektur
-
-- **Zero-Network & Self-Contained**: `main.ts` hanya menggunakan modul bawaan Node.js (`node:fs`, `node:path`, `node:crypto`, `node:zlib`) tanpa paket eksternal maupun pemanggilan jaringan.
-- **Determinisme Byte-for-Byte**: Tidak ada `Date.now()`, `Math.random()`, atau iterasi direktori tanpa pengurutan. Eksekusi ganda pada snapshot yang sama menghasilkan hash SHA-256 identik pada seluruh artefak (`determinismDigest`).
-- **Model Valuasi Tersirat (`impliedValueUsd`)**:
-  - `impliedFdvUsd` dihitung dari kombinasi berbobot TVL terkalibrasi kategori (45%), annualized fees terkalibrasi kategori (35%), dan funding floor (20%), dikalikan faktor penyesuaian pertumbuhan 30 hari dan traksi pengguna aktif.
-  - `impliedValueUsd` merepresentasikan estimasi kolam airdrop berdasarkan persentase float sektor + bonus program poin.
-- **Artefak Keluaran (`/output` atau `./output`)**:
-  1. `board.json`: 100–4000 baris protokol tanpa token yang diurutkan menurut `impliedValueUsd`, mencakup 100% protokol watchlist, beserta 4–6 langkah farming terstruktur per protokol.
-  2. `dashboard/index.html`: Dasbor web interaktif offline (< 64 KB, 1 file, nol referensi jaringan).
-  3. `screenshots/`: 3 berkas PNG deterministik (`01-overview.png`, `02-watchlist-radar.png`, `03-farming-playbook.png`) yang dirender langsung menggunakan encoder PNG berbasis `node:zlib`.
-  4. `dossier.json`: Ringkasan metodologi, statistik cakupan watchlist, status verifikasi gate, dan digest SHA-256.
+## Ringkasan Fitur
+- **Zero External Dependencies**: Hanya menggunakan modul bawaan Node.js (`node:fs`, `node:path`, `node:crypto`, `node:zlib`).
+- **Deterministik Penuh**: Eksekusi ganda menghasilkan byte yang 100% identik pada `dashboard/`, `board.json`, `screenshots/`, dan `dossier.json`.
+- **Kepatuhan Gate Otomatis**:
+  - `dashboard/` terdiri dari 4 file statis (< 65.536 byte total sumber agar terbaca utuh oleh AI Judge) tanpa satu pun URL, IP, atau domain eksternal.
+  - `board.json` berisi 100–4.000 baris protokol pra-TGE berperingkat dengan 100% cakupan watchlist dan 4–6 langkah farming terukur per protokol.
+  - `screenshots/` menghasilkan 3 file PNG valid (`overview.png`, `watchlist.png`, `playbook.png`) secara offline menggunakan encoder PNG + zlib murni.
 
 ## Cara Menjalankan `main.ts`
 
-Pastikan Node.js (>= 20) dan `tsx` tersedia:
-
 ```bash
-# Eksekusi standar (otomatis membaca /input atau ./input jika tersedia, atau fallback deterministik)
+# Eksekusi standar (otomatis mendeteksi /input/snapshot.json atau memakai fallback dataset lokal)
 npx tsx main.ts
 
-# Eksekusi dengan direktori kustom
-INPUT_DIR=./sample-input OUTPUT_DIR=./output npx tsx main.ts
+# Eksekusi dengan path snapshot & direktori output kustom
+SNAPSHOT_PATH=./snapshot.json OUTPUT_DIR=./output npx tsx main.ts
 ```
 
-Untuk memverifikasi determinisme dua kali eksekusi:
-
+## Verifikasi Determinisme (2x Run)
 ```bash
-OUTPUT_DIR=./run1 npx tsx main.ts
-OUTPUT_DIR=./run2 npx tsx main.ts
-diff -qr ./run1 ./run2
+OUTPUT_DIR=./out_a npx tsx main.ts
+OUTPUT_DIR=./out_b npx tsx main.ts
+diff -qr ./out_a ./out_b
 ```
 
-## Struktur `transcript.json`
-
-File `transcript.json` merekam jejak langkah rekayasa secara terstruktur (array langkah dengan `action`, `summary`, dan `artifact`) mulai dari analisis persyaratan `program/v1`, perancangan model valuasi deterministik, implementasi `main.ts`, verifikasi gate & determinisme, hingga pengemasan artefak submisi.
+## Isi `transcript.json`
+File `transcript.json` mencatat rekam jejak rekayasa secara kronologis dalam array terstruktur (`action`, `summary`, `artifact`), meliputi:
+1. Analisis spesifikasi `program/v1`, gate 400 file / 4 MiB, serta anggaran baca 65.536 byte AI Judge.
+2. Perancangan model valuasi TVL-multiple, funding anchor, dan sanitizer anti-alamat jaringan.
+3. Implementasi `main.ts` beserta encoder PNG deterministik.
+4. Pengujian determinisme ganda dan validasi seluruh batas gate.
+5. Pemaketan artefak akhir untuk pengiriman.
 
 ## Pengiriman via `makefun submit`
-
-1. Pastikan seluruh berkas (`main.ts`, `README.md`, `transcript.json`) berada di direktori submisi.
-2. Jalankan pemeriksaan akhir lokal dengan `npx tsx main.ts` dan pastikan `gatePassed: true`.
-3. Kirim solusi ke platform make.fun:
+Pastikan file `main.ts`, `README.md`, dan `transcript.json` berada pada direktori kerja paket solusi, lalu kirimkan ke platform make.fun:
 
 ```bash
-makefun submit --bounty token-radar-01 --entry main.ts --transcript transcript.json
+makefun submit \
+  --bounty token-radar-01 \
+  --entry main.ts \
+  --transcript transcript.json \
+  --readme README.md
 ```
 
 ---
