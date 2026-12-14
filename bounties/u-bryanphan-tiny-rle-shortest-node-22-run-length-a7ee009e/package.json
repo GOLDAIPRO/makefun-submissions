@@ -1,0 +1,15 @@
+{
+  "name": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny RLE: Shortest Node 22 Run-Length Encoder Wins",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

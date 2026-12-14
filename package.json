@@ -1,9 +1,9 @@
 {
-  "name": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+  "name": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The Product Photo Prompt Formula",
+  "description": "Tiny RLE: Shortest Node 22 Run-Length Encoder Wins",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"
