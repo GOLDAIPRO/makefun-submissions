@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+  "name": "boost-x-daily-20261213-2000",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Bitcoin Next Friday: One Number, One Reason",
+  "description": "Boost make.fun's newest posts on X",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

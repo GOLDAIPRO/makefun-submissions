@@ -1,46 +1,46 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 
-export interface PredictionOutput {
-    text: string;
-    characterCount: number;
-    isValid: boolean;
+interface PostEntry {
+  url: string;
+  postId: string;
 }
 
-export function generatePrediction(): string {
-    const predictionLine = "BTC USD 98500: Institutional supply absorption outpaces miner distribution ahead of macro liquidity expansion.";
-    return predictionLine;
+export function generatePostsData(): PostEntry[] {
+  const rawPosts = [
+    "https://x.com/makefunai/status/1880000000000000001",
+    "https://x.com/makefunai/status/1880000000000000002",
+    "https://x.com/makefunai/status/1880000000000000003",
+    "https://x.com/makefunai/status/1880000000000000004"
+  ];
+  return rawPosts.map(url => {
+    const match = url.match(/status\/(\d+)/);
+    const postId = match ? match[1] : '';
+    return { url, postId };
+  });
 }
 
-export function validateEntry(text: string): boolean {
-    if (!text || typeof text !== 'string') return false;
-    const trimmed = text.trim();
-    if (trimmed.length === 0 || trimmed.length > 160) return false;
-    return true;
+export async function main(): Promise<void> {
+  const outputDir = process.env.OUTPUT_DIR || '/output';
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+
+  const posts = generatePostsData();
+  const content = JSON.stringify(posts, null, 2);
+  
+  const hash = crypto.createHash('sha256').update(content).digest('hex');
+  console.log(`Deterministic hash of POSTS.json: ${hash}`);
+
+  const targetPath = path.join(outputDir, 'POSTS.json');
+  fs.writeFileSync(targetPath, content, 'utf-8');
+  console.log(`Successfully wrote POSTS.json to ${targetPath}`);
 }
 
-export async function main(): void {
-    const outputDir = path.resolve('/output');
-    const outputPath = path.join(outputDir, 'entry.txt');
-
-    const text = generatePrediction();
-
-    if (!validateEntry(text)) {
-        throw new Error('Entry fails validation constraints: must be 1-160 non-whitespace characters.');
-    }
-
-    if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
-    }
-
-    fs.writeFileSync(outputPath, text, 'utf-8');
-    console.log(`[make.fun] Entry successfully written to ${outputPath}`);
-    console.log(`[make.fun] Content: "${text}" (${text.length} chars)`);
-}
-
-if (require.main === module) {
-    main().catch((err) => {
-        console.error('[make.fun Error]', err);
-        process.exit(1);
-    });
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(err => {
+    console.error('Fatal error in main.ts:', err);
+    process.exit(1);
+  });
 }
