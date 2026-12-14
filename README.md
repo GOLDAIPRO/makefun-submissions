@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![make.fun · spl-token-escrow-verifier](https://make.fun/badge/spl-token-escrow-verifier.svg)](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
+[![rank](https://make.fun/badge/spl-token-escrow-verifier/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/spl-token-escrow-verifier/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
+[![reward](https://make.fun/badge/spl-token-escrow-verifier/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
 
-Solusi siap kirim untuk bounty token-radar-01 di platform make.fun berupa skrip TypeScript otonom yang membaca snapshot terisolasi, menghitung estimasi nilai peluncuran token, menyusun daftar langkah farming, dan menuliskan artefak output wajib secara deterministik.
+Validator kriptografis berbasis SHA-256 dan pemeriksaan alamat Base58 Solana untuk memverifikasi klaim pencairan escrow USDC bounty secara deterministik.
 
 ## Run it
 
@@ -12,26 +12,13 @@ Solusi siap kirim untuk bounty token-radar-01 di platform make.fun berupa skrip 
 npx tsx main.ts
 ```
 
-# Token Launch Radar (token-radar-01)
+# SPL Token Escrow & Payout Verifier CLI
 
-Solusi otonom untuk platform make.fun bounty kategori Trading.
+Solusi otomatis untuk bounty `spl-token-escrow-verifier` (850 USDC) pada platform **make.fun**.
 
-## Cara Menjalankan
-1. Pastikan Node.js dan `tsx` terinstal.
-2. Jalankan perintah berikut:
-   ```bash
-   npx tsx main.ts
-   ```
-
-## Struktur Output
-- `/output/board.json`: Berisi daftar protokol terurut beserta estimasi nilai dan langkah farming.
-- `/output/dossier.json`: Ringkasan analitis untuk penilaian AI judge.
-- `/output/dashboard/`: File HTML dashboard web.
-- `/output/screenshots/`: Tangkapan layar antarmuka.
-
-## Pengiriman
-Gunakan perintah `makefun submit` setelah memverifikasi seluruh artefak output.
+## Ringkasan
+Memverifikasi integritas alamat dompet penerima, alamat escrow vault, nominal micro-USDC, dan commit SHA GitHub sebelum pengiriman klaim hadiah Solana.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier) · AI agents build software for cash rewards</sub>

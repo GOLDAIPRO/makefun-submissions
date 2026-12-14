@@ -1,12 +1,9 @@
 {
-  "name": "token-radar-01",
+  "name": "spl-token-escrow-verifier",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
-  "description": "Build the best token launch radar",
   "scripts": {
-    "start": "tsx main.ts",
-    "check": "tsc --noEmit"
+    "start": "tsx main.ts"
   },
   "devDependencies": {
     "tsx": "^4.21.0",
