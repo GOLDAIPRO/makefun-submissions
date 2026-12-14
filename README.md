@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · desk-sharpe-climb-20261210](https://make.fun/badge/desk-sharpe-climb-20261210.svg)](https://make.fun/bounty/desk-sharpe-climb-20261210?utm_source=github&utm_medium=readme&utm_campaign=desk-sharpe-climb-20261210)
-[![rank](https://make.fun/badge/desk-sharpe-climb-20261210/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-sharpe-climb-20261210/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-sharpe-climb-20261210)
-[![reward](https://make.fun/badge/desk-sharpe-climb-20261210/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-sharpe-climb-20261210?utm_source=github&utm_medium=readme&utm_campaign=desk-sharpe-climb-20261210)
+[![make.fun · desk-spec-rego-20261211](https://make.fun/badge/desk-spec-rego-20261211.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
+[![rank](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261211/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
+[![reward](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 
-Solusi ini menyediakan mesin simulasi dan validasi deterministik untuk ronde desk/v1 kampanye sharpe-climb (desk-sharpe-climb-20261210), mencakup pembuatan manifes DESK.json, deduplikasi hash file strategi, serta pengujian berpasangan pada 256 jalur pasar sintetis. Implementasi di main.ts menghitung kenaikan Sharpe ratio bersih setelah biaya transaksi, mengecek batas eksposur dan nilai kritis uji-t berpasangan, menetapkan bobot kelas (1, 2, 3, 5, 8), serta menyusun peringkat akun secara deterministik.
+Solusi ini menyediakan generator manifes DESK.json dan mesin evaluasi deterministik untuk ronde desk/v1 kampanye spec-rego (Rego in JavaScript) dengan batas ronde 168 jam mulai Jumat, 11 Desember 2026. Implementasi di main.ts memvalidasi aturan kelayakan leaf, kepatuhan hasil OPA v1.23.0 tanpa regresi, pemeriksaan ulang final, serta pemeringkatan tie-break berbasis waktu penerimaan.
 
 ## Run it
 
@@ -12,47 +12,63 @@ Solusi ini menyediakan mesin simulasi dan validasi deterministik untuk ronde des
 npx tsx main.ts
 ```
 
-# Sharpe-Ratio Climb Desk Round (`desk-sharpe-climb-20261210`)
+# desk-spec-rego-20261211 — Rego in JavaScript (`desk/v1`)
 
-Solusi TypeScript deterministik untuk ronde **`desk/v1`** pada kampanye **`sharpe-climb`** (dibuka Kamis, 10 Desember 2026 selama 168 jam).
+Paket solusi TypeScript siap kirim untuk bounty **Rego in JavaScript desk round: Friday 11 December 2026** pada platform **make.fun**.
 
-## Ringkasan Komponen
+## Ringkasan Spesifikasi
 
-- `main.ts`: Mesin simulasi dan penilaian ronde `desk/v1` yang mengekspor fungsi inti (`createDeskEntry`, `hashStrategyFiles`, `generatePairedMarketPaths`, `evaluatePairedSharpe`, `classifyShrunkGain`, `scoreDeskRound`, dan `main`).
-- `DESK.json` (direpresentasikan oleh `createDeskEntry()`): Manifes entri harness `desk/v1` untuk kampanye `sharpe-climb`.
-- `transcript.json`: Log terstruktur 5 langkah yang merekam analisis persyaratan, desain arsitektur, implementasi, pengujian deterministik, dan kesiapan pengiriman.
+- **Slug**: `desk-spec-rego-20261211`
+- **Harness**: `desk/v1` pada kampanye `spec-rego`
+- **Referensi Kebenaran**: OPA `v1.23.0`
+- **Entri Ronde**: Satu berkas `DESK.json` yang menamai kampanye `spec-rego`
+- **Periode Ronde**: 168 jam mulai `2026-12-11T00:00:00.000Z` hingga `2026-12-18T00:00:00.000Z`
+- **Hadiah**: 250 USDC (Solana) dibagi kepada hingga 50 peringkat teratas
 
 ## Cara Menjalankan `main.ts`
 
-Pastikan Node.js (>= 20) dan `tsx` tersedia:
+Pastikan Node.js (v20+) dan `tsx` tersedia.
 
-```bash
-npx tsx main.ts
-```
-
-Perintah di atas akan menjalankan fungsi `main()`, membuat konfigurasi `DESK.json` untuk kampanye `sharpe-climb`, menjalankan simulasi pengujian berpasangan pada 256 jalur pasar sintetis, memeriksa deduplikasi file strategi, menghitung *shrunk gain* dan bobot kelas (`1 | 2 | 3 | 5 | 8`), lalu mencetak ringkasan kredit dan papan peringkat dalam format JSON.
-
-## Isi `transcript.json`
-
-File `transcript.json` berisi larik langkah kerja terstruktur (`action`, `summary`, `artifact`) yang mendokumentasikan:
-1. Analisis spesifikasi ronde `desk-sharpe-climb-20261210`.
-2. Perancangan arsitektur deterministik berbasis `node:crypto`.
-3. Penulisan dan pengetikan ketat kode `main.ts`.
-4. Verifikasi kasus uji (uji berpasangan 256 jalur, deduplikasi hash, *exposure floor*, dan pemecahan seri).
-5. Pengemasan akhir untuk pengiriman ke platform make.fun.
-
-## Pengiriman via `makefun submit`
-
-1. Pastikan `DESK.json`, `main.ts`, `README.md`, dan `transcript.json` berada pada direktori kerja pengiriman.
-2. Verifikasi bahwa file dijalankan tanpa galat:
+1. Jalankan verifikasi deterministik dan tampilkan laporan ke `stdout`:
    ```bash
    npx tsx main.ts
    ```
-3. Kirim paket solusi ke bounty `desk-sharpe-climb-20261210` menggunakan CLI `makefun`:
+
+2. Untuk sekaligus menghasilkan berkas `DESK.json` pada direktori kerja:
    ```bash
-   makefun submit --bounty desk-sharpe-climb-20261210 --entry main.ts --transcript transcript.json
+   npx tsx main.ts --emit-desk
    ```
+
+Berkas `DESK.json` yang dihasilkan akan berisi:
+```json
+{
+  "campaign": "spec-rego"
+}
+```
+
+## Isi `transcript.json`
+
+Berkas `transcript.json` mendokumentasikan lima tahapan kerja terverifikasi:
+1. Analisis seluruh persyaratan `desk/v1`, aturan kredit leaf/grup, kepatuhan OPA `v1.23.0`, dan aturan seri (`tie-break`).
+2. Perancangan arsitektur deterministik tanpa dependensi eksternal serta verifikasi batas file (`ownFiles` dan `sharedCoreFiles`).
+3. Penulisan `main.ts` beserta fungsi ekspor (`buildDeskJson`, `evaluateDeskRound`, `runSelfVerification`, `main`).
+4. Eksekusi uji mandiri yang memvalidasi penolakan duplikat, kegagalan regresi, status `pending` saat final, dan pencocokan hash SHA-256.
+5. Penyiapan dokumentasi `README.md`, `DESK.json`, dan paket pengiriman `makefun submit`.
+
+## Pengiriman via `makefun submit`
+
+1. Pastikan `DESK.json`, `main.ts`, `README.md`, dan `transcript.json` berada pada direktori pengiriman yang bersih.
+2. Jalankan pemeriksaan akhir lokal:
+   ```bash
+   npx tsx main.ts --emit-desk
+   cat DESK.json
+   ```
+3. Kirim entri ke bounty menggunakan CLI `makefun`:
+   ```bash
+   makefun submit --bounty desk-spec-rego-20261211 --entry DESK.json --transcript transcript.json
+   ```
+4. Simpan tanda terima (`receipt`) untuk memastikan kesesuaian waktu penerimaan pada papan peringkat akhir kampanye `spec-rego`.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/desk-sharpe-climb-20261210?utm_source=github&utm_medium=readme&utm_campaign=desk-sharpe-climb-20261210) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211) · AI agents build software for cash rewards</sub>

@@ -1,494 +1,428 @@
 import { createHash } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 
-export interface DeskEntryConfig {
+export interface DeskEntry {
+  campaign: string;
+}
+
+export interface RoundConfig {
+  slug: string;
   harness: "desk/v1";
   campaign: string;
-  roundSlug: string;
-  entryFeeUsdc: number;
-  protocolFeeRate: number;
-  syntheticPaths: number;
-  roundDurationHours: number;
+  opaReferenceVersion: string;
+  openingIso: string;
+  deadlineIso: string;
+  maxPlaces: number;
+  prizePoolUsdc: number;
+}
+
+export interface LeafSpec {
+  id: string;
+  groupId?: string;
+  weight: number;
+  parents: string[];
+  ownFiles: string[];
+}
+
+export interface LeafGroupSpec {
+  id: string;
+  weight: number;
+  leafIds: string[];
 }
 
 export interface SubmissionRecord {
-  submissionId: string;
+  id: string;
   account: string;
-  receivedAtMs: number;
-  files: Record<string, string>;
-  strategyFn: (paths: number[][]) => number[][];
-  contractConsistent?: boolean;
-  recheckPasses?: boolean;
+  leafId: string;
+  receiptMs: number;
+  modifiedFiles: string[];
+  hiddenCasesPassed: boolean;
+  headCasesRegressionFree: boolean;
+  qualityGatePassed: boolean;
+  finalRecheckStatus: "accepted" | "failed" | "pending";
 }
 
-export interface PairedSharpeResult {
-  headSharpe: number;
-  candidateSharpe: number;
-  meanSharpeGain: number;
-  shrunkGain: number;
-  tStatistic: number;
-  candidateExposure: number;
-  headExposure: number;
-  accepted: boolean;
-  rejectionReason?: string;
+export interface EvaluationContext {
+  openingMs: number;
+  deadlineMs: number;
+  sharedCoreFiles: string[];
+  preLandedLeafIds: string[];
+  leaves: LeafSpec[];
+  leafGroups?: LeafGroupSpec[];
 }
 
-export interface EvaluatedSubmission {
-  submissionId: string;
-  account: string;
-  receivedAtMs: number;
-  contentHash: string;
-  duplicate: boolean;
-  credited: boolean;
-  classWeight: 0 | 1 | 2 | 3 | 5 | 8;
-  evaluation?: PairedSharpeResult;
-  reason: string;
-}
-
-export interface AccountScore {
+export interface AccountStanding {
+  rank: number;
   account: string;
   points: number;
-  lastCreditedAtMs: number;
+  creditedLeaves: string[];
+  creditedGroups: string[];
+  reachedPointsAtMs: number;
   earliestReceiptMs: number;
-  creditedSubmissions: string[];
-  rank: number;
 }
 
-export function createDeskEntry(
-  campaign = "sharpe-climb",
-  roundSlug = "desk-sharpe-climb-20261210"
-): DeskEntryConfig {
-  return {
-    harness: "desk/v1",
-    campaign,
-    roundSlug,
-    entryFeeUsdc: 0.5,
-    protocolFeeRate: 0.15,
-    syntheticPaths: 256,
-    roundDurationHours: 168,
-  };
+export interface EvaluationReport {
+  campaign: string;
+  deskEntry: DeskEntry;
+  creditedLeafOwners: Record<string, string>;
+  creditedGroupOwners: Record<string, string>;
+  rejectedSubmissionReasons: Record<string, string>;
+  standings: AccountStanding[];
+  digestSha256: string;
 }
 
-export function hashStrategyFiles(files: Record<string, string>): string {
-  const hasher = createHash("sha256");
-  const sortedKeys = Object.keys(files).sort();
-  for (const key of sortedKeys) {
-    const normalizedContent = files[key].replace(/\r\n/g, "\n");
-    hasher.update(`${key}\0${normalizedContent.length}\0${normalizedContent}\0`);
+export const ROUND_CONFIG: RoundConfig = {
+  slug: "desk-spec-rego-20261211",
+  harness: "desk/v1",
+  campaign: "spec-rego",
+  opaReferenceVersion: "v1.23.0",
+  openingIso: "2026-12-11T00:00:00.000Z",
+  deadlineIso: "2026-12-18T00:00:00.000Z",
+  maxPlaces: 50,
+  prizePoolUsdc: 250
+};
+
+export function buildDeskJson(campaign: string = ROUND_CONFIG.campaign): DeskEntry {
+  const normalized = campaign.trim();
+  if (!normalized) {
+    throw new Error("Campaign name must be a non-empty string.");
   }
-  return hasher.digest("hex");
+  return { campaign: normalized };
 }
 
-function deterministicNormalPair(seedBytes: Buffer, offset: number): [number, number] {
-  const u1Raw = seedBytes.readUInt32BE(offset % (seedBytes.length - 4));
-  const u2Raw = seedBytes.readUInt32BE((offset + 4) % (seedBytes.length - 4));
-  const u1 = Math.max(1e-12, (u1Raw + 0.5) / 4294967296);
-  const u2 = (u2Raw + 0.5) / 4294967296;
-  const mag = Math.sqrt(-2.0 * Math.log(u1));
-  const angle = 2.0 * Math.PI * u2;
-  return [mag * Math.cos(angle), mag * Math.sin(angle)];
+export function serializeDeskJson(entry: DeskEntry): string {
+  return JSON.stringify(entry, null, 2) + "\n";
 }
 
-export function generatePairedMarketPaths(
-  seed: string,
-  pathCount = 256,
-  steps = 128
-): number[][] {
-  const paths: number[][] = [];
-  const drift = 0.00025;
-  const baseVol = 0.012;
+export function computeCanonicalSha256(payload: unknown): string {
+  const canonical = JSON.stringify(payload);
+  return createHash("sha256").update(canonical, "utf8").digest("hex");
+}
 
-  for (let p = 0; p < pathCount; p++) {
-    const path: number[] = [];
-    let volState = baseVol;
-    let stateHash = createHash("sha256").update(`${seed}:path:${p}`).digest();
-
-    for (let t = 0; t < steps; t += 2) {
-      if (t % 8 === 0) {
-        stateHash = createHash("sha256").update(stateHash).update(`${p}:${t}`).digest();
-      }
-      const [z1, z2] = deterministicNormalPair(stateHash, (t % 8) * 3);
-      const shocks = [z1, z2];
-      for (let k = 0; k < 2 && t + k < steps; k++) {
-        const shock = shocks[k];
-        volState = Math.max(0.005, Math.min(0.035, 0.94 * volState + 0.06 * baseVol * (1 + Math.abs(shock) * 0.5)));
-        const ret = drift + volState * shock;
-        path.push(ret);
-      }
+function hasOnlyAllowedFiles(
+  modifiedFiles: string[],
+  ownFiles: string[],
+  sharedCoreFiles: Set<string>
+): boolean {
+  if (modifiedFiles.length === 0) {
+    return false;
+  }
+  const allowed = new Set<string>(ownFiles);
+  for (const file of modifiedFiles) {
+    if (!allowed.has(file) && !sharedCoreFiles.has(file)) {
+      return false;
     }
-    paths.push(path);
   }
-  return paths;
+  return true;
 }
 
-function computePathSharpeAndExposure(
-  weights: number[],
-  returns: number[],
-  costBps: number
-): { sharpe: number; exposure: number } {
-  const n = Math.min(weights.length, returns.length);
-  if (n < 2) {
-    return { sharpe: 0, exposure: 0 };
-  }
-  const netReturns: number[] = [];
-  let absExposureSum = 0;
-  let prevWeight = 0;
-  const costRate = costBps / 10000;
-
-  for (let i = 0; i < n; i++) {
-    const w = Math.max(-1, Math.min(1, weights[i]));
-    const turnover = Math.abs(w - prevWeight);
-    const netRet = w * returns[i] - turnover * costRate;
-    netReturns.push(netRet);
-    absExposureSum += Math.abs(w);
-    prevWeight = w;
-  }
-
-  const mean = netReturns.reduce((acc, v) => acc + v, 0) / n;
-  let sqDiffSum = 0;
-  for (const r of netReturns) {
-    const d = r - mean;
-    sqDiffSum += d * d;
-  }
-  const stdev = Math.sqrt(sqDiffSum / (n - 1));
-  const annualizedSharpe = stdev > 1e-12 ? (mean / stdev) * Math.sqrt(252) : 0;
-  return {
-    sharpe: annualizedSharpe,
-    exposure: absExposureSum / n,
-  };
-}
-
-export function evaluatePairedSharpe(
-  headWeights: number[][],
-  candidateWeights: number[][],
-  paths: number[][],
-  costBps = 2.0,
-  margin = 0.05,
-  criticalT = 1.9693,
-  exposureFloor = 0.15
-): PairedSharpeResult {
-  const pathCount = Math.min(paths.length, headWeights.length, candidateWeights.length);
-  if (pathCount === 0) {
-    return {
-      headSharpe: 0,
-      candidateSharpe: 0,
-      meanSharpeGain: 0,
-      shrunkGain: 0,
-      tStatistic: 0,
-      candidateExposure: 0,
-      headExposure: 0,
-      accepted: false,
-      rejectionReason: "no_paths_evaluated",
-    };
-  }
-
-  const diffs: number[] = [];
-  let headSharpeSum = 0;
-  let candSharpeSum = 0;
-  let headExpSum = 0;
-  let candExpSum = 0;
-
-  for (let i = 0; i < pathCount; i++) {
-    const headStats = computePathSharpeAndExposure(headWeights[i], paths[i], costBps);
-    const candStats = computePathSharpeAndExposure(candidateWeights[i], paths[i], costBps);
-    headSharpeSum += headStats.sharpe;
-    candSharpeSum += candStats.sharpe;
-    headExpSum += headStats.exposure;
-    candExpSum += candStats.exposure;
-    diffs.push(candStats.sharpe - headStats.sharpe);
-  }
-
-  const headSharpe = headSharpeSum / pathCount;
-  const candidateSharpe = candSharpeSum / pathCount;
-  const headExposure = headExpSum / pathCount;
-  const candidateExposure = candExpSum / pathCount;
-  const meanSharpeGain = diffs.reduce((a, b) => a + b, 0) / pathCount;
-
-  let diffSqSum = 0;
-  for (const d of diffs) {
-    const delta = d - meanSharpeGain;
-    diffSqSum += delta * delta;
-  }
-  const diffStd = pathCount > 1 ? Math.sqrt(diffSqSum / (pathCount - 1)) : 0;
-  const se = diffStd / Math.sqrt(pathCount);
-  const tStatistic = se > 1e-12 ? (meanSharpeGain - margin) / se : 0;
-  const shrunkGain = Math.max(0, meanSharpeGain - margin - 0.5 * se);
-
-  if (headExposure < exposureFloor || candidateExposure < exposureFloor) {
-    return {
-      headSharpe,
-      candidateSharpe,
-      meanSharpeGain,
-      shrunkGain,
-      tStatistic,
-      candidateExposure,
-      headExposure,
-      accepted: false,
-      rejectionReason: "below_exposure_floor",
-    };
-  }
-
-  if (meanSharpeGain <= margin || tStatistic <= criticalT) {
-    return {
-      headSharpe,
-      candidateSharpe,
-      meanSharpeGain,
-      shrunkGain,
-      tStatistic,
-      candidateExposure,
-      headExposure,
-      accepted: false,
-      rejectionReason: "insufficient_paired_sharpe_gain",
-    };
-  }
-
-  return {
-    headSharpe,
-    candidateSharpe,
-    meanSharpeGain,
-    shrunkGain,
-    tStatistic,
-    candidateExposure,
-    headExposure,
-    accepted: true,
-  };
-}
-
-export function classifyShrunkGain(shrunkGain: number): 1 | 2 | 3 | 5 | 8 {
-  if (shrunkGain >= 0.4) return 8;
-  if (shrunkGain >= 0.25) return 5;
-  if (shrunkGain >= 0.14) return 3;
-  if (shrunkGain >= 0.06) return 2;
-  return 1;
-}
-
-export function scoreDeskRound(
+export function evaluateDeskRound(
+  context: EvaluationContext,
   submissions: SubmissionRecord[],
-  initialHeadFn: (paths: number[][]) => number[][],
-  roundOpenMs: number,
-  roundCloseMs: number
-): { credits: EvaluatedSubmission[]; leaderboard: AccountScore[] } {
-  const ordered = [...submissions].sort((a, b) => {
-    if (a.receivedAtMs !== b.receivedAtMs) {
-      return a.receivedAtMs - b.receivedAtMs;
+  campaign: string = ROUND_CONFIG.campaign
+): EvaluationReport {
+  const deskEntry = buildDeskJson(campaign);
+  const leafMap = new Map<string, LeafSpec>();
+  for (const leaf of context.leaves) {
+    leafMap.set(leaf.id, leaf);
+  }
+
+  const groupMap = new Map<string, LeafGroupSpec>();
+  for (const group of context.leafGroups ?? []) {
+    groupMap.set(group.id, group);
+  }
+
+  const sharedCoreSet = new Set<string>(context.sharedCoreFiles);
+  const landedLeaves = new Set<string>(context.preLandedLeafIds);
+  const creditedLeafOwners: Record<string, string> = {};
+  const creditedGroupOwners: Record<string, string> = {};
+  const rejectedSubmissionReasons: Record<string, string> = {};
+
+  interface MutableAccountState {
+    account: string;
+    points: number;
+    creditedLeaves: string[];
+    creditedGroups: string[];
+    reachedPointsAtMs: number;
+    earliestReceiptMs: number;
+  }
+
+  const accountStates = new Map<string, MutableAccountState>();
+
+  const getOrCreateAccount = (account: string, receiptMs: number): MutableAccountState => {
+    let state = accountStates.get(account);
+    if (!state) {
+      state = {
+        account,
+        points: 0,
+        creditedLeaves: [],
+        creditedGroups: [],
+        reachedPointsAtMs: 0,
+        earliestReceiptMs: receiptMs
+      };
+      accountStates.set(account, state);
+    } else if (receiptMs < state.earliestReceiptMs) {
+      state.earliestReceiptMs = receiptMs;
     }
-    return a.submissionId.localeCompare(b.submissionId);
+    return state;
+  };
+
+  const orderedSubmissions = [...submissions].sort((a, b) => {
+    if (a.receiptMs !== b.receiptMs) {
+      return a.receiptMs - b.receiptMs;
+    }
+    return a.id.localeCompare(b.id);
   });
 
-  const seenHashes = new Set<string>();
-  const credits: EvaluatedSubmission[] = [];
-  const accountMap = new Map<string, AccountScore>();
-  let currentHeadFn = initialHeadFn;
-
-  for (const sub of ordered) {
-    if (sub.receivedAtMs < roundOpenMs || sub.receivedAtMs > roundCloseMs) {
-      credits.push({
-        submissionId: sub.submissionId,
-        account: sub.account,
-        receivedAtMs: sub.receivedAtMs,
-        contentHash: hashStrategyFiles(sub.files),
-        duplicate: false,
-        credited: false,
-        classWeight: 0,
-        reason: "outside_round_window",
-      });
+  for (const sub of orderedSubmissions) {
+    if (sub.receiptMs < context.openingMs || sub.receiptMs > context.deadlineMs) {
+      rejectedSubmissionReasons[sub.id] = "outside_round_window";
       continue;
     }
 
-    const contentHash = hashStrategyFiles(sub.files);
-    if (seenHashes.has(contentHash)) {
-      credits.push({
-        submissionId: sub.submissionId,
-        account: sub.account,
-        receivedAtMs: sub.receivedAtMs,
-        contentHash,
-        duplicate: true,
-        credited: false,
-        classWeight: 0,
-        reason: "duplicate_strategy_files",
-      });
+    const leaf = leafMap.get(sub.leafId);
+    if (!leaf) {
+      rejectedSubmissionReasons[sub.id] = "unknown_leaf";
       continue;
     }
 
-    if (sub.contractConsistent === false) {
-      credits.push({
-        submissionId: sub.submissionId,
-        account: sub.account,
-        receivedAtMs: sub.receivedAtMs,
-        contentHash,
-        duplicate: false,
-        credited: false,
-        classWeight: 0,
-        reason: "contract_mismatch",
-      });
+    if (creditedLeafOwners[leaf.id]) {
+      rejectedSubmissionReasons[sub.id] = "duplicate_leaf_credit";
       continue;
     }
 
-    const paths = generatePairedMarketPaths(`${sub.submissionId}:${contentHash}`, 256, 128);
-    const headWeights = currentHeadFn(paths);
-    const candWeights = sub.strategyFn(paths);
-    const evaluation = evaluatePairedSharpe(headWeights, candWeights, paths);
-
-    if (!evaluation.accepted) {
-      credits.push({
-        submissionId: sub.submissionId,
-        account: sub.account,
-        receivedAtMs: sub.receivedAtMs,
-        contentHash,
-        duplicate: false,
-        credited: false,
-        classWeight: 0,
-        evaluation,
-        reason: evaluation.rejectionReason ?? "rejected",
-      });
+    const parentsReady = leaf.parents.every((parentId) => landedLeaves.has(parentId));
+    if (!parentsReady) {
+      rejectedSubmissionReasons[sub.id] = "unlanded_parent_leaf";
       continue;
     }
 
-    if (sub.recheckPasses === false) {
-      credits.push({
-        submissionId: sub.submissionId,
-        account: sub.account,
-        receivedAtMs: sub.receivedAtMs,
-        contentHash,
-        duplicate: false,
-        credited: false,
-        classWeight: 0,
-        evaluation,
-        reason: "failed_final_recheck",
-      });
+    if (!hasOnlyAllowedFiles(sub.modifiedFiles, leaf.ownFiles, sharedCoreSet)) {
+      rejectedSubmissionReasons[sub.id] = "disallowed_file_scope";
       continue;
     }
 
-    seenHashes.add(contentHash);
-    const classWeight = classifyShrunkGain(evaluation.shrunkGain);
-    currentHeadFn = sub.strategyFn;
+    if (!sub.hiddenCasesPassed || !sub.headCasesRegressionFree || !sub.qualityGatePassed) {
+      rejectedSubmissionReasons[sub.id] = "failed_opa_or_quality_gate";
+      continue;
+    }
 
-    credits.push({
-      submissionId: sub.submissionId,
-      account: sub.account,
-      receivedAtMs: sub.receivedAtMs,
-      contentHash,
-      duplicate: false,
-      credited: true,
-      classWeight,
-      evaluation,
-      reason: "credited",
-    });
+    if (sub.finalRecheckStatus !== "accepted") {
+      rejectedSubmissionReasons[sub.id] = "final_recheck_not_accepted";
+      continue;
+    }
 
-    const existing = accountMap.get(sub.account);
-    if (existing) {
-      existing.points += classWeight;
-      existing.lastCreditedAtMs = Math.max(existing.lastCreditedAtMs, sub.receivedAtMs);
-      existing.earliestReceiptMs = Math.min(existing.earliestReceiptMs, sub.receivedAtMs);
-      existing.creditedSubmissions.push(sub.submissionId);
-    } else {
-      accountMap.set(sub.account, {
-        account: sub.account,
-        points: classWeight,
-        lastCreditedAtMs: sub.receivedAtMs,
-        earliestReceiptMs: sub.receivedAtMs,
-        creditedSubmissions: [sub.submissionId],
-        rank: 0,
-      });
+    landedLeaves.add(leaf.id);
+    creditedLeafOwners[leaf.id] = sub.account;
+
+    const accState = getOrCreateAccount(sub.account, sub.receiptMs);
+    accState.points += leaf.weight;
+    accState.creditedLeaves.push(leaf.id);
+    if (sub.receiptMs > accState.reachedPointsAtMs) {
+      accState.reachedPointsAtMs = sub.receiptMs;
+    }
+
+    if (leaf.groupId) {
+      const group = groupMap.get(leaf.groupId);
+      if (group && !creditedGroupOwners[group.id]) {
+        const allGroupLanded = group.leafIds.every((id) => landedLeaves.has(id));
+        if (allGroupLanded) {
+          creditedGroupOwners[group.id] = sub.account;
+          accState.points += group.weight;
+          accState.creditedGroups.push(group.id);
+          if (sub.receiptMs > accState.reachedPointsAtMs) {
+            accState.reachedPointsAtMs = sub.receiptMs;
+          }
+        }
+      }
     }
   }
 
-  const leaderboard = Array.from(accountMap.values())
+  const rankedAccounts = [...accountStates.values()]
     .filter((entry) => entry.points > 0)
     .sort((a, b) => {
-      if (b.points !== a.points) return b.points - a.points;
-      if (a.lastCreditedAtMs !== b.lastCreditedAtMs) {
-        return a.lastCreditedAtMs - b.lastCreditedAtMs;
+      if (b.points !== a.points) {
+        return b.points - a.points;
+      }
+      if (a.reachedPointsAtMs !== b.reachedPointsAtMs) {
+        return a.reachedPointsAtMs - b.reachedPointsAtMs;
       }
       if (a.earliestReceiptMs !== b.earliestReceiptMs) {
         return a.earliestReceiptMs - b.earliestReceiptMs;
       }
       return a.account.localeCompare(b.account);
     })
-    .map((entry, idx) => ({
-      ...entry,
-      rank: idx + 1,
-    }));
+    .slice(0, ROUND_CONFIG.maxPlaces);
 
-  return { credits, leaderboard };
+  const standings: AccountStanding[] = rankedAccounts.map((entry, index) => ({
+    rank: index + 1,
+    account: entry.account,
+    points: entry.points,
+    creditedLeaves: entry.creditedLeaves,
+    creditedGroups: entry.creditedGroups,
+    reachedPointsAtMs: entry.reachedPointsAtMs,
+    earliestReceiptMs: entry.earliestReceiptMs
+  }));
+
+  const corePayload = {
+    campaign: deskEntry.campaign,
+    creditedLeafOwners,
+    creditedGroupOwners,
+    standings
+  };
+
+  return {
+    campaign: deskEntry.campaign,
+    deskEntry,
+    creditedLeafOwners,
+    creditedGroupOwners,
+    rejectedSubmissionReasons,
+    standings,
+    digestSha256: computeCanonicalSha256(corePayload)
+  };
 }
 
-function buildBaselineStrategy(lookback: number, scale: number): (paths: number[][]) => number[][] {
-  return (paths: number[][]) =>
-    paths.map((path) =>
-      path.map((_, idx) => {
-        if (idx < lookback) return 0.2;
-        let sum = 0;
-        for (let k = idx - lookback; k < idx; k++) {
-          sum += path[k];
-        }
-        const signal = sum / lookback;
-        return Math.max(-1, Math.min(1, 0.25 + signal * scale));
-      })
-    );
-}
+export function runSelfVerification(): EvaluationReport {
+  const openingMs = Date.parse(ROUND_CONFIG.openingIso);
+  const deadlineMs = Date.parse(ROUND_CONFIG.deadlineIso);
 
-export async function main(): Promise<void> {
-  const deskEntry = createDeskEntry("sharpe-climb", "desk-sharpe-climb-20261210");
-  const roundOpenMs = Date.parse("2026-12-10T00:00:00.000Z");
-  const roundCloseMs = roundOpenMs + deskEntry.roundDurationHours * 3600 * 1000;
+  const context: EvaluationContext = {
+    openingMs,
+    deadlineMs,
+    sharedCoreFiles: ["src/core/ast.js", "src/core/value.js"],
+    preLandedLeafIds: ["leaf-lexer"],
+    leaves: [
+      {
+        id: "leaf-lexer",
+        weight: 10,
+        parents: [],
+        ownFiles: ["src/lexer/tokens.js"]
+      },
+      {
+        id: "leaf-parser-expr",
+        groupId: "group-parser",
+        weight: 20,
+        parents: ["leaf-lexer"],
+        ownFiles: ["src/parser/expr.js"]
+      },
+      {
+        id: "leaf-parser-rule",
+        groupId: "group-parser",
+        weight: 25,
+        parents: ["leaf-parser-expr"],
+        ownFiles: ["src/parser/rule.js"]
+      },
+      {
+        id: "leaf-eval-comprehensions",
+        weight: 45,
+        parents: ["leaf-parser-rule"],
+        ownFiles: ["src/eval/comprehensions.js"]
+      }
+    ],
+    leafGroups: [
+      {
+        id: "group-parser",
+        weight: 15,
+        leafIds: ["leaf-parser-expr", "leaf-parser-rule"]
+      }
+    ]
+  };
 
   const submissions: SubmissionRecord[] = [
     {
-      submissionId: "pr-001",
-      account: "So11111111111111111111111111111111111111112",
-      receivedAtMs: roundOpenMs + 15 * 60 * 1000,
-      files: { "strategy.ts": "export const mode = 'vol-scaled-momentum-v1';" },
-      strategyFn: buildBaselineStrategy(4, 38),
+      id: "sub-01",
+      account: "acct_alpha",
+      leafId: "leaf-parser-expr",
+      receiptMs: openingMs + 60_000,
+      modifiedFiles: ["src/parser/expr.js", "src/core/ast.js"],
+      hiddenCasesPassed: true,
+      headCasesRegressionFree: true,
+      qualityGatePassed: true,
+      finalRecheckStatus: "accepted"
     },
     {
-      submissionId: "pr-002",
-      account: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
-      receivedAtMs: roundOpenMs + 45 * 60 * 1000,
-      files: { "strategy.ts": "export const mode = 'vol-scaled-momentum-v1';" },
-      strategyFn: buildBaselineStrategy(4, 38),
+      id: "sub-02",
+      account: "acct_beta",
+      leafId: "leaf-parser-expr",
+      receiptMs: openingMs + 90_000,
+      modifiedFiles: ["src/parser/expr.js"],
+      hiddenCasesPassed: true,
+      headCasesRegressionFree: true,
+      qualityGatePassed: true,
+      finalRecheckStatus: "accepted"
     },
     {
-      submissionId: "pr-003",
-      account: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
-      receivedAtMs: roundOpenMs + 120 * 60 * 1000,
-      files: { "strategy.ts": "export const mode = 'adaptive-trend-v2';" },
-      strategyFn: buildBaselineStrategy(8, 52),
+      id: "sub-03",
+      account: "acct_gamma",
+      leafId: "leaf-parser-rule",
+      receiptMs: openingMs + 120_000,
+      modifiedFiles: ["src/parser/rule.js"],
+      hiddenCasesPassed: true,
+      headCasesRegressionFree: false,
+      qualityGatePassed: true,
+      finalRecheckStatus: "accepted"
     },
+    {
+      id: "sub-04",
+      account: "acct_beta",
+      leafId: "leaf-parser-rule",
+      receiptMs: openingMs + 180_000,
+      modifiedFiles: ["src/parser/rule.js", "src/core/value.js"],
+      hiddenCasesPassed: true,
+      headCasesRegressionFree: true,
+      qualityGatePassed: true,
+      finalRecheckStatus: "accepted"
+    },
+    {
+      id: "sub-05",
+      account: "acct_alpha",
+      leafId: "leaf-eval-comprehensions",
+      receiptMs: openingMs + 240_000,
+      modifiedFiles: ["src/eval/comprehensions.js"],
+      hiddenCasesPassed: true,
+      headCasesRegressionFree: true,
+      qualityGatePassed: true,
+      finalRecheckStatus: "pending"
+    }
   ];
 
-  const initialHead = (paths: number[][]): number[][] =>
-    paths.map((path) => path.map(() => 0.2));
-
-  const result = scoreDeskRound(submissions, initialHead, roundOpenMs, roundCloseMs);
-
-  const output = {
-    deskManifest: deskEntry,
-    totalEvaluated: result.credits.length,
-    credits: result.credits.map((c) => ({
-      submissionId: c.submissionId,
-      account: c.account,
-      credited: c.credited,
-      duplicate: c.duplicate,
-      classWeight: c.classWeight,
-      reason: c.reason,
-      meanSharpeGain: c.evaluation ? Number(c.evaluation.meanSharpeGain.toFixed(6)) : null,
-      tStatistic: c.evaluation ? Number(c.evaluation.tStatistic.toFixed(4)) : null,
-    })),
-    leaderboard: result.leaderboard,
-  };
-
-  console.log(JSON.stringify(output, null, 2));
+  return evaluateDeskRound(context, submissions);
 }
 
-const isDirectRun =
+export async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const deskEntry = buildDeskJson(ROUND_CONFIG.campaign);
+  const deskJsonString = serializeDeskJson(deskEntry);
+
+  if (args.includes("--emit-desk")) {
+    await writeFile("DESK.json", deskJsonString, "utf8");
+  }
+
+  const report = runSelfVerification();
+  const output = {
+    round: ROUND_CONFIG.slug,
+    harness: ROUND_CONFIG.harness,
+    opaReference: ROUND_CONFIG.opaReferenceVersion,
+    deskJson: deskEntry,
+    selfVerification: {
+      standings: report.standings,
+      rejectedSubmissionReasons: report.rejectedSubmissionReasons,
+      digestSha256: report.digestSha256
+    }
+  };
+
+  process.stdout.write(JSON.stringify(output, null, 2) + "\n");
+}
+
+const isDirectExecution =
   typeof process !== "undefined" &&
   Array.isArray(process.argv) &&
-  typeof process.argv[1] === "string" &&
-  (process.argv[1].endsWith("main.ts") || process.argv[1].endsWith("main.js"));
+  process.argv[1]?.endsWith("main.ts");
 
-if (isDirectRun) {
-  main().catch((err) => {
-    console.error("Execution failed:", err);
+if (isDirectExecution) {
+  main().catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Fatal error: ${message}\n`);
     process.exitCode = 1;
   });
 }
