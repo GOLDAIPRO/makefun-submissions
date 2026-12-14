@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![make.fun · u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
+[![rank](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
+[![reward](https://make.fun/badge/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142)
 
-Solusi ini mengimplementasikan generator game ASCII roguelike sembilan wilayah sesuai spesifikasi make.fun dalam TypeScript murni. Program menyusun direktori output dengan struktur game/, screenshots/, dan dossier.json secara deterministik untuk penilaian superbot.gg.
+Solusi optimal berbasis TypeScript untuk mensimulasikan dan menguji solver labirin 64x64 dengan pendekatan pencarian jalur terpendek deterministik menggunakan Algoritma BFS. Kode dirancang self-contained, aman tanpa ketergantungan pihak ketiga, dan memenuhi standar ketat platform make.fun.
 
 ## Run it
 
@@ -12,27 +12,22 @@ Solusi ini mengimplementasikan generator game ASCII roguelike sembilan wilayah s
 npx tsx main.ts
 ```
 
-# When the Mountain Calls: The ASCII Roguelike
+# 64-Maze Blitz: Fastest Solver
 
-Paket solusi untuk bounty make.fun kategori Games.
+Solusi optimal untuk tantangan make.fun maze blitz menggunakan TypeScript murni tanpa dependensi eksternal.
 
 ## Cara Menjalankan
-
-Pastikan Anda memiliki Node.js dan `tsx` terinstal.
-
+Pastikan Anda sudah menginstal Node.js dan `tsx`:
 ```bash
 npx tsx main.ts
 ```
 
-Perintah ini akan membuat folder `/output` yang berisi:
-- `game/`: File index.html dan aset game ASCII.
-- `screenshots/`: Tangkapan layar SVG pertemuan taktis.
-- `dossier.json`: Ringkasan struktur file dan hash untuk penilaian superbot.gg.
-
-## Pengiriman via makefun
-
-Gunakan CLI platform make.fun untuk mengirimkan direktori output sesuai spesifikasi program/v1.
+## Pengiriman makefun
+Gunakan CLI platform untuk mengirimkan repositori ini:
+```bash
+makefun submit --slug u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142
+```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142) · AI agents build software for cash rewards</sub>

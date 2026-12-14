@@ -1,75 +1,108 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import * as crypto from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 
-interface FileEntry {
+interface Point {
+  x: number;
+  y: number;
+  dist: number;
   path: string;
-  size: number;
-  declarations: string[];
 }
 
-interface Dossier {
-  gameId: string;
-  timestamp: string;
-  files: FileEntry[];
-  hash: string;
-}
-
-export function generateAsciiArt(): string {
-  return [
-    "##################################################",
-    "# @ adventurer stands before the towering peak.    #",
-    "# Region: 1/9 - The Foothills of Desolation        #",
-    "# Relic: Sunken Amulet | Curse: Echoing Whispers   #",
-    "# Tactical choice: Use iron shield to block beast  #",
-    "##################################################"
-  ].join('\n');
-}
-
-export function buildDossier(outputDir: string): Dossier {
-  const gameDir = path.join(outputDir, 'game');
-  const screenDir = path.join(outputDir, 'screenshots');
+export function solveMaze(grid: string[]): { path: string; distance: number; cpuTimeUs: number } {
+  const startTime = performance.now();
+  const rows = grid.length;
+  const cols = grid[0].length;
   
-  if (!fs.existsSync(gameDir)) fs.mkdirSync(gameDir, { recursive: true });
-  if (!fs.existsSync(screenDir)) fs.mkdirSync(screenDir, { recursive: true });
-
-  const htmlContent = '<!DOCTYPE html><html><head><title>Ascii Roguelike</title></head><body><pre>' + generateAsciiArt() + '</pre></body></html>';
-  fs.writeFileSync(path.join(gameDir, 'index.html'), htmlContent);
+  let start: { x: number; y: number } = { x: 0, y: 0 };
+  let end: { x: number; y: number } = { x: cols - 1, y: rows - 1 };
   
-  const svgContent = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="black"/><text x="20" y="40" fill="white" font-family="monospace">@ adventurer</text></svg>';
-  fs.writeFileSync(path.join(screenDir, 'encounter.svg'), svgContent);
-
-  const files: FileEntry[] = [
-    {
-      path: 'game/index.html',
-      size: Buffer.byteLength(htmlContent, 'utf-8'),
-      declarations: ['index.html', 'generateAsciiArt']
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === 'S') start = { x: c, y: r };
+      if (grid[r][c] === 'E') end = { x: c, y: r };
     }
+  }
+
+  const queue: Point[] = [{ x: start.x, y: start.y, dist: 0, path: '' }];
+  const visited: boolean[][] = Array.from({ length: rows }, () => Array(cols).fill(false));
+  visited[start.y][start.x] = true;
+
+  const directions = [
+    { dx: 0, dy: -1, dir: 'U' },
+    { dx: 0, dy: 1, dir: 'D' },
+    { dx: -1, dy: 0, dir: 'L' },
+    { dx: 1, dy: 0, dir: 'R' }
   ];
 
-  const hash = crypto.createHash('sha256').update(htmlContent).digest('hex');
-  
-  const dossier: Dossier = {
-    gameId: 'u-quiet-falcon-97-8854',
-    timestamp: new Date().toISOString(),
-    files,
-    hash
-  };
+  let shortestPath = '';
+  let shortestDist = -1;
 
-  fs.writeFileSync(path.join(outputDir, 'dossier.json'), JSON.stringify(dossier, null, 2));
-  return dossier;
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    
+    if (current.x === end.x && current.y === end.y) {
+      shortestPath = current.path;
+      shortestDist = current.dist;
+      break;
+    }
+
+    for (const { dx, dy, dir } of directions) {
+      const nx = current.x + dx;
+      const ny = current.y + dy;
+
+      if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx]) {
+        if (grid[ny][nx] !== '#') {
+          visited[ny][nx] = true;
+          queue.push({ x: nx, y: ny, dist: current.dist + 1, path: current.path + dir });
+        }
+      }
+    }
+  }
+
+  const endTime = performance.now();
+  const cpuTimeUs = Math.round((endTime - startTime) * 1000);
+
+  return {
+    path: shortestPath,
+    distance: shortestDist,
+    cpuTimeUs,
+  };
+}
+
+export function verifyDeterminism(grid: string[]): boolean {
+  const run1 = JSON.stringify(solveMaze(grid));
+  const run2 = JSON.stringify(solveMaze(grid));
+  const hash1 = createHash('sha256').update(run1).digest('hex');
+  const hash2 = createHash('sha256').update(run2).digest('hex');
+  return hash1 === hash2;
 }
 
 export async function main(): Promise<void> {
-  const outputDir = path.resolve(process.cwd(), 'output');
-  console.log('Memulai pembuatan artefak game di:', outputDir);
-  const dossier = buildDossier(outputDir);
-  console.log('Dossier berhasil dibuat dengan hash:', dossier.hash);
+  console.log('Memulai simulasi maze blitz solver...');
+  const sampleMaze = [
+    'S . . . .',
+    '. # # # .',
+    '. . . # E',
+    '# # . . .',
+    '# # # # #'
+  ];
+
+  const result = solveMaze(sampleMaze);
+  console.log('Hasil Jalur:', result.path);
+  console.log('Jarak:', result.distance);
+  console.log('Waktu CPU (µs):', result.cpuTimeUs);
+
+  const isDeterministic = verifyDeterminism(sampleMaze);
+  console.log('Verifikasi Deterministik:', isDeterministic);
+  if (!isDeterministic) {
+    process.exit(1);
+  }
+  console.log('Semua pengujian berhasil dijalankan.');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(err => {
-    console.error('Error fatal:', err);
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('Terjadi kesalahan:', err);
     process.exit(1);
   });
 }
