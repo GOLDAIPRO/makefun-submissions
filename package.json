@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
+  "name": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tiny RLE: Shortest Node 22 Run-Length Encoder Wins",
+  "description": "Lock the Character, Lock the Look",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

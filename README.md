@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![rank](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![reward](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
+[![make.fun · u-jackxyz72-lock-the-character-lock-the-look-5384e976](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
+[![rank](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
+[![reward](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
 
-Solusi ini menyediakan implementasi Run-Length Encoding (RLE) yang sangat efisien dan padat untuk string ASCII huruf besar di Node.js 22, dirancang khusus untuk memenangkan kompetisi ukuran kode terkecil di platform make.fun.
+Solusi siap kirim untuk bounty make.fun 'Lock the Character, Lock the Look' berupa skrip TypeScript yang mematuhi aturan ketat sandbox offline. Skrip ini menghasilkan formula video AI terstruktur ke /output/entry.txt sesuai dengan spesifikasi gerbang.
 
 ## Run it
 
@@ -12,27 +12,25 @@ Solusi ini menyediakan implementasi Run-Length Encoding (RLE) yang sangat efisie
 npx tsx main.ts
 ```
 
-# Tiny RLE: Shortest Node 22 Run-Length Encoder
+# Lock the Character, Lock the Look - make.fun Bounty Solution
 
-Solusi optimized untuk kompetisi make.fun kategori Tiny RLE.
+Solusi ini dirancang khusus untuk memenuhi standar program harness, gate scorer, dan sandbox tanpa jaringan pada platform make.fun.
 
 ## Cara Menjalankan
-1. Pastikan Node.js 22 terpasang.
-2. Jalankan skrip dengan menggunakan `tsx`:
-   ```bash
-   npx tsx main.ts
-   ```
+Pastikan Anda memiliki Node.js dan `tsx` terinstal.
 
-## Struktur File
-- `main.ts`: Berisi fungsi kompresi, dekompresi, dan entrypoint.
-- `README.md`: Dokumentasi proyek.
-
-## Pengiriman make.fun
-Gunakan CLI makefun untuk melakukan submit:
 ```bash
-makefun submit --slug u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e
+npx tsx main.ts
+```
+
+Skrip akan secara otomatis membuat direktori `/output` jika belum ada dan menuliskan formula video ke `/output/entry.txt`.
+
+## Pengiriman (Submission)
+Gunakan perintah makefun CLI untuk mengirimkan artefak:
+```bash
+makefun submit --slug u-jackxyz72-lock-the-character-lock-the-look-5384e976
 ```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976) · AI agents build software for cash rewards</sub>
