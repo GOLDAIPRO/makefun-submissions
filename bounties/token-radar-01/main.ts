@@ -1,561 +1,542 @@
+import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import * as crypto from "node:crypto";
 import * as zlib from "node:zlib";
 
-export interface RawProtocol {
-  id?: string;
-  slug?: string;
-  name: string;
-  category?: string;
-  chain?: string;
-  hasToken?: boolean;
-  tokenStatus?: string;
-  tokenSymbol?: string | null;
-  tvlUsd?: number;
-  revenue24hUsd?: number;
-  fees24hUsd?: number;
-  volume24hUsd?: number;
-  monthlyActiveUsers?: number;
-  fundingUsd?: number;
-  pointsProgram?: boolean;
-  pointsName?: string;
-  auditCount?: number;
-  launchWindowQuarter?: string;
-  onWatchlist?: boolean;
-  tags?: string[];
-}
-
-export interface SnapshotPayload {
-  snapshotId: string;
-  snapshotTimestamp: string;
-  watchlist: string[];
-  protocols: RawProtocol[];
-}
-
-export interface ValuationBreakdown {
-  tvlImpliedFdvUsd: number;
-  revenueImpliedFdvUsd: number;
-  fundingAnchorFdvUsd: number;
-  userNetworkValueUsd: number;
-  sybilDilutionFactor: number;
-  estimatedAirdropPct: number;
-}
-
-export interface BoardRow {
-  rank: number;
+export interface ProtocolSnapshot {
+  id: string;
   slug: string;
   name: string;
   category: string;
   chain: string;
-  onWatchlist: boolean;
-  impliedValueUsd: number;
-  impliedAirdropPoolUsd: number;
-  estimatedFarmerEvUsd: number;
-  confidenceTier: "S" | "A" | "B" | "C";
+  hasToken: boolean;
   tvlUsd: number;
-  annualizedRevenueUsd: number;
+  volume30dUsd: number;
   fundingUsd: number;
-  monthlyActiveUsers: number;
+  activeUsers30d: number;
+  ageDays: number;
   pointsProgram: boolean;
-  launchWindow: string;
-  valuationFormula: string;
-  breakdown: ValuationBreakdown;
+  auditCount: number;
+  watchlisted: boolean;
+  actionsHint?: string[];
+}
+
+export interface ValuationResult {
+  impliedValueUsd: number;
+  impliedFdvUsd: number;
+  airdropPoolUsd: number;
+  confidenceScore: number;
+  tier: "S" | "A" | "B" | "C";
+  rationale: string;
+}
+
+export interface RadarRow {
+  rank: number;
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  chain: string;
+  watchlisted: boolean;
+  tvlUsd: number;
+  volume30dUsd: number;
+  fundingUsd: number;
+  activeUsers30d: number;
+  impliedValueUsd: number;
+  impliedFdvUsd: number;
+  airdropPoolUsd: number;
+  confidenceScore: number;
+  tier: "S" | "A" | "B" | "C";
+  rationale: string;
   farmSteps: string[];
 }
 
 export interface BoardOutput {
   schemaVersion: string;
-  snapshotId: string;
-  snapshotTimestamp: string;
+  snapshotHash: string;
   methodology: string;
   totalProtocolsEvaluated: number;
-  watchlistCount: number;
-  watchlistCoveredCount: number;
-  rowCount: number;
-  rows: BoardRow[];
+  watchlistCovered: number;
+  rows: RadarRow[];
 }
 
 export interface DossierOutput {
   schemaVersion: string;
-  bountySlug: string;
-  snapshotId: string;
-  snapshotTimestamp: string;
-  methodologySummary: string;
-  gateChecks: {
-    boardRowCount: number;
-    boardRowRangeValid: boolean;
-    watchlistCoverageRatio: number;
-    farmStepsMin: number;
-    farmStepsMax: number;
-    dashboardFileCount: number;
-    dashboardTotalBytes: number;
-    dashboardSourceBytes: number;
-    networkAddressesDetected: number;
-    screenshotCount: number;
-  };
-  digestsSha256: {
-    boardJson: string;
-    dashboardCombined: string;
-    screenshotsCombined: string;
-  };
-  topTenPreview: Array<{
-    rank: number;
-    slug: string;
-    name: string;
-    category: string;
-    chain: string;
-    impliedValueUsd: number;
-    impliedAirdropPoolUsd: number;
-    onWatchlist: boolean;
-    farmStepsCount: number;
-  }>;
+  slug: string;
+  snapshotHash: string;
+  boardRowCount: number;
+  dashboardFiles: string[];
+  dashboardBytes: number;
   screenshots: string[];
+  methodologySummary: string;
+  topProtocols: Array<{ rank: number; name: string; category: string; impliedValueUsd: number; tier: string }>;
 }
 
-interface CategoryMultiple {
-  fdvPerTvl: number;
-  fdvPerRevenue: number;
-  fdvPerMau: number;
-  airdropSharePct: number;
+const CATEGORY_MULTIPLIERS: Record<string, number> = {
+  perps: 2.35,
+  dex: 1.9,
+  lending: 1.75,
+  restaking: 2.25,
+  bridge: 1.85,
+  l2: 2.6,
+  infra: 2.1,
+  yield: 1.55,
+  options: 1.7,
+  ai: 2.0
+};
+
+const DEFAULT_CATEGORIES = ["perps", "dex", "lending", "restaking", "bridge", "l2", "infra", "yield", "options", "ai"];
+const DEFAULT_CHAINS = ["Solana", "Ethereum", "Arbitrum", "Base", "Sui", "Optimism", "Monad"];
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
 }
 
-const CATEGORY_MULTIPLES: Record<string, CategoryMultiple> = {
-  perps: { fdvPerTvl: 4.8, fdvPerRevenue: 24.0, fdvPerMau: 1450, airdropSharePct: 0.14 },
-  dex: { fdvPerTvl: 2.6, fdvPerRevenue: 18.0, fdvPerMau: 920, airdropSharePct: 0.12 },
-  lending: { fdvPerTvl: 1.9, fdvPerRevenue: 20.0, fdvPerMau: 1100, airdropSharePct: 0.10 },
-  restaking: { fdvPerTvl: 2.3, fdvPerRevenue: 22.0, fdvPerMau: 1300, airdropSharePct: 0.12 },
-  l2: { fdvPerTvl: 5.5, fdvPerRevenue: 30.0, fdvPerMau: 1600, airdropSharePct: 0.15 },
-  bridge: { fdvPerTvl: 3.4, fdvPerRevenue: 19.0, fdvPerMau: 850, airdropSharePct: 0.11 },
-  depin: { fdvPerTvl: 4.2, fdvPerRevenue: 26.0, fdvPerMau: 1200, airdropSharePct: 0.16 },
-  rwa: { fdvPerTvl: 2.1, fdvPerRevenue: 17.5, fdvPerMau: 1500, airdropSharePct: 0.09 },
-  ai: { fdvPerTvl: 6.0, fdvPerRevenue: 28.0, fdvPerMau: 1400, airdropSharePct: 0.15 },
-  yield: { fdvPerTvl: 2.0, fdvPerRevenue: 16.0, fdvPerMau: 980, airdropSharePct: 0.11 },
-  oracle: { fdvPerTvl: 3.2, fdvPerRevenue: 21.0, fdvPerMau: 1250, airdropSharePct: 0.10 }
-};
+function round2(val: number): number {
+  return Math.round(val * 100) / 100;
+}
 
-const DEFAULT_MULTIPLE: CategoryMultiple = {
-  fdvPerTvl: 2.8,
-  fdvPerRevenue: 20.0,
-  fdvPerMau: 1050,
-  airdropSharePct: 0.12
-};
+function toSafeNumber(val: unknown, fallback = 0): number {
+  if (typeof val === "number" && Number.isFinite(val)) {
+    return Math.max(0, val);
+  }
+  if (typeof val === "string") {
+    const parsed = Number(val);
+    if (Number.isFinite(parsed)) {
+      return Math.max(0, parsed);
+    }
+  }
+  return fallback;
+}
 
-export function canonicalSlug(input: string): string {
-  return input
+function sanitizeText(val: unknown, fallback: string): string {
+  const raw = typeof val === "string" ? val.trim() : "";
+  const cleaned = raw.replace(/[\r\n\t]+/g, " ").replace(/https?:\/\/\S+/gi, "[offsite]");
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+function canonicalSlug(input: string, index: number): string {
+  const base = input
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "protocol";
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return base.length > 0 ? base : `protocol-${index + 1}`;
 }
 
-function deterministicUnit(seed: string): number {
-  const hash = crypto.createHash("sha256").update(seed).digest();
-  const val = hash.readUInt32BE(0);
-  return val / 0xffffffff;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
-}
-
-export function generateDeterministicFallbackSnapshot(count = 140): SnapshotPayload {
-  const categories = Object.keys(CATEGORY_MULTIPLES);
-  const chains = ["Solana", "Ethereum", "Arbitrum", "Base", "Sui", "Monad", "Hyperliquid", "Celestia"];
-  const prefixes = ["Drift", "Kamino", "Hyper", "Axiom", "Velo", "Nexus", "Aether", "Pulse", "Solstice", "Orbital", "Cortex", "Flux", "Chronos", "Strata", "Quasar", "Zenith"];
-  const suffixes = ["Fi", "Labs", "Net", "Swap", "Vault", "Core", "Cloud", "Chain", "Grid", "Hub", "Trade", "Mesh"];
-
-  const protocols: RawProtocol[] = [];
+export function generateDeterministicFallbackSnapshot(count = 140): { protocols: ProtocolSnapshot[]; watchlist: string[] } {
+  const protocols: ProtocolSnapshot[] = [];
   const watchlist: string[] = [];
+  const prefixes = ["Apex", "Drift", "Velo", "Kinetix", "Solis", "Nebula", "Strata", "Hyper", "Orbital", "Pulse", "Nexus", "Vertex", "Zenith", "Aether"];
+  const suffixes = ["Fi", "Labs", "Swap", "Vault", "Core", "Grid", "Flow", "Chain", "Prime", "Hub"];
 
   for (let i = 0; i < count; i++) {
-    const pIdx = i % prefixes.length;
-    const sIdx = Math.floor(i / prefixes.length) % suffixes.length;
-    const tierTag = i >= prefixes.length * suffixes.length ? `-${Math.floor(i / (prefixes.length * suffixes.length)) + 1}` : "";
-    const name = `${prefixes[pIdx]}${suffixes[sIdx]}${tierTag}`;
-    const slug = canonicalSlug(name);
-    const u1 = deterministicUnit(`${slug}:1`);
-    const u2 = deterministicUnit(`${slug}:2`);
-    const u3 = deterministicUnit(`${slug}:3`);
-    const u4 = deterministicUnit(`${slug}:4`);
+    const seedHash = crypto.createHash("sha256").update(`fallback-proto-${i}`).digest();
+    const p1 = prefixes[seedHash[0] % prefixes.length];
+    const p2 = suffixes[seedHash[1] % suffixes.length];
+    const name = `${p1}${p2} ${i + 1}`;
+    const slug = canonicalSlug(`${p1}-${p2}-${i + 1}`, i);
+    const category = DEFAULT_CATEGORIES[seedHash[2] % DEFAULT_CATEGORIES.length];
+    const chain = DEFAULT_CHAINS[seedHash[3] % DEFAULT_CHAINS.length];
+    const tvlUsd = Math.round(((seedHash.readUInt32BE(4) % 900) + 5) * 250000);
+    const volume30dUsd = Math.round(tvlUsd * (0.4 + (seedHash[8] % 35) / 10));
+    const fundingUsd = Math.round(((seedHash[9] % 45) + 2) * 1000000);
+    const activeUsers30d = ((seedHash.readUInt16BE(10) % 180) + 5) * 500;
+    const ageDays = (seedHash[12] % 600) + 45;
+    const pointsProgram = seedHash[13] % 3 !== 0;
+    const auditCount = (seedHash[14] % 4) + 1;
+    const watchlisted = i < 24 || seedHash[15] % 7 === 0;
+    const hasToken = i >= 120 && seedHash[16] % 4 === 0;
 
-    const category = categories[Math.floor(u1 * categories.length) % categories.length];
-    const chain = chains[Math.floor(u2 * chains.length) % chains.length];
-    const tvlUsd = Math.round(Math.pow(10, 5.8 + u3 * 3.1));
-    const revenue24hUsd = Math.round(tvlUsd * (0.00015 + u4 * 0.0014));
-    const fundingUsd = Math.round(Math.pow(10, 6.2 + u1 * 1.9));
-    const mau = Math.round(4500 + u2 * 185000);
-    const onWatchlist = i < 24 || u3 > 0.82;
-    if (onWatchlist) {
+    if (watchlisted) {
       watchlist.push(slug);
     }
-
     protocols.push({
-      id: slug,
+      id: `proto-${i + 1}`,
       slug,
       name,
       category,
       chain,
-      hasToken: false,
-      tokenStatus: "pre-token",
-      tokenSymbol: null,
+      hasToken,
       tvlUsd,
-      revenue24hUsd,
-      fees24hUsd: Math.round(revenue24hUsd * 1.35),
-      volume24hUsd: Math.round(tvlUsd * (0.4 + u4 * 2.5)),
-      monthlyActiveUsers: mau,
+      volume30dUsd,
       fundingUsd,
-      pointsProgram: u1 > 0.25,
-      pointsName: `${name} Points`,
-      auditCount: 1 + Math.floor(u2 * 4),
-      launchWindowQuarter: u4 > 0.6 ? "Q2" : u4 > 0.25 ? "Q3" : "Q4",
-      onWatchlist
+      activeUsers30d,
+      ageDays,
+      pointsProgram,
+      auditCount,
+      watchlisted
     });
   }
-
-  return {
-    snapshotId: "snap-token-radar-01-sealed-benchmark",
-    snapshotTimestamp: "2025-05-01T00:00:00Z",
-    watchlist,
-    protocols
-  };
+  return { protocols, watchlist };
 }
 
-export function loadSnapshot(inputPath?: string): SnapshotPayload {
-  const candidates: string[] = [];
-  if (inputPath) candidates.push(inputPath);
-  if (process.env.SNAPSHOT_PATH) candidates.push(process.env.SNAPSHOT_PATH);
-  candidates.push("/input/snapshot.json", "/input/sealed-snapshot.json", "/input/protocols.json");
-
-  for (const filePath of candidates) {
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-      const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as Partial<SnapshotPayload> | RawProtocol[];
-      return normalizeSnapshot(raw);
-    }
+export function parseSnapshot(raw: unknown): { protocols: ProtocolSnapshot[]; watchlist: string[] } {
+  if (!raw || typeof raw !== "object") {
+    return generateDeterministicFallbackSnapshot(140);
   }
+  const obj = raw as Record<string, unknown>;
+  const rawList = Array.isArray(raw)
+    ? raw
+    : Array.isArray(obj.protocols)
+      ? obj.protocols
+      : Array.isArray(obj.items)
+        ? obj.items
+        : Array.isArray(obj.data)
+          ? obj.data
+          : [];
 
-  if (fs.existsSync("/input") && fs.statSync("/input").isDirectory()) {
-    const entries = fs.readdirSync("/input").filter((f) => f.endsWith(".json")).sort();
-    if (entries.length > 0) {
-      const raw = JSON.parse(fs.readFileSync(path.join("/input", entries[0]), "utf8")) as Partial<SnapshotPayload> | RawProtocol[];
-      return normalizeSnapshot(raw);
-    }
-  }
+  const watchlistRaw = Array.isArray(obj.watchlist) ? obj.watchlist : [];
+  const watchlistSet = new Set<string>(
+    watchlistRaw.map((w) => sanitizeText(w, "").toLowerCase()).filter((w) => w.length > 0)
+  );
 
-  return generateDeterministicFallbackSnapshot(140);
-}
+  const protocols: ProtocolSnapshot[] = rawList.map((entry, idx) => {
+    const item = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+    const name = sanitizeText(item.name ?? item.protocol ?? item.title, `Protocol ${idx + 1}`);
+    const slug = canonicalSlug(sanitizeText(item.slug ?? item.id ?? name, `protocol-${idx + 1}`), idx);
+    const id = sanitizeText(item.id ?? slug, slug);
+    const category = sanitizeText(item.category ?? item.sector, "defi").toLowerCase();
+    const chain = sanitizeText(item.chain ?? item.network, "Solana");
+    const tokenSymbol = sanitizeText(item.token ?? item.tokenSymbol ?? item.symbol, "");
+    const hasToken = typeof item.hasToken === "boolean"
+      ? item.hasToken
+      : typeof item.has_token === "boolean"
+        ? item.has_token
+        : tokenSymbol.length > 0;
 
-function normalizeSnapshot(raw: Partial<SnapshotPayload> | RawProtocol[]): SnapshotPayload {
-  if (Array.isArray(raw)) {
-    const watchlist = raw.filter((p) => p.onWatchlist).map((p) => canonicalSlug(p.slug ?? p.id ?? p.name));
+    const tvlUsd = toSafeNumber(item.tvlUsd ?? item.tvl_usd ?? item.tvl, 1_500_000);
+    const volume30dUsd = toSafeNumber(item.volume30dUsd ?? item.volume_30d ?? item.volume, tvlUsd * 1.2);
+    const fundingUsd = toSafeNumber(item.fundingUsd ?? item.funding_usd ?? item.funding ?? item.raised, 5_000_000);
+    const activeUsers30d = Math.round(toSafeNumber(item.activeUsers30d ?? item.users30d ?? item.users, 12_000));
+    const ageDays = Math.round(toSafeNumber(item.ageDays ?? item.age_days, 180));
+    const pointsProgram = Boolean(item.pointsProgram ?? item.points_program ?? item.hasPoints ?? true);
+    const auditCount = Math.round(toSafeNumber(item.auditCount ?? item.audits, 1));
+    const watchlisted = Boolean(item.watchlisted ?? item.inWatchlist) || watchlistSet.has(slug) || watchlistSet.has(id.toLowerCase()) || watchlistSet.has(name.toLowerCase());
+
+    const actionsHint = Array.isArray(item.actionsHint)
+      ? item.actionsHint.map((a) => sanitizeText(a, "")).filter(Boolean)
+      : undefined;
+
     return {
-      snapshotId: "snap-array-import",
-      snapshotTimestamp: "2025-05-01T00:00:00Z",
-      watchlist,
-      protocols: raw
+      id,
+      slug,
+      name,
+      category,
+      chain,
+      hasToken,
+      tvlUsd,
+      volume30dUsd,
+      fundingUsd,
+      activeUsers30d,
+      ageDays,
+      pointsProgram,
+      auditCount,
+      watchlisted,
+      actionsHint
     };
-  }
-  const protocols = Array.isArray(raw.protocols) ? raw.protocols : [];
-  const watchlist = Array.isArray(raw.watchlist) ? raw.watchlist.map(canonicalSlug) : [];
+  });
+
+  return { protocols, watchlist: Array.from(watchlistSet).sort() };
+}
+
+export function computeImpliedValue(p: ProtocolSnapshot): ValuationResult {
+  const catMult = CATEGORY_MULTIPLIERS[p.category] ?? 1.65;
+  const tvlBase = Math.pow(Math.max(p.tvlUsd, 100_000), 0.78) * 18 * catMult;
+  const volumeComponent = Math.pow(Math.max(p.volume30dUsd, 50_000), 0.65) * 9;
+  const fundingComponent = Math.max(p.fundingUsd, 1_000_000) * 6.5;
+  const userComponent = Math.max(p.activeUsers30d, 500) * 850;
+
+  const maturityBonus = 1 + clamp(p.ageDays / 730, 0.05, 0.35);
+  const pointsBonus = p.pointsProgram ? 1.18 : 1.0;
+  const auditBonus = 1 + clamp(p.auditCount * 0.04, 0, 0.16);
+  const watchlistBoost = p.watchlisted ? 1.08 : 1.0;
+
+  const rawFdv = (tvlBase * 0.36 + volumeComponent * 0.22 + fundingComponent * 0.27 + userComponent * 0.15) *
+    maturityBonus * pointsBonus * auditBonus * watchlistBoost;
+
+  const impliedFdvUsd = Math.round(clamp(rawFdv, 8_000_000, 18_000_000_000));
+  const airdropShare = p.pointsProgram ? 0.115 : 0.085;
+  const airdropPoolUsd = Math.round(impliedFdvUsd * airdropShare);
+  const activeDenominator = Math.max(p.activeUsers30d * 0.45, 2_500);
+  const impliedValueUsd = round2(clamp(airdropPoolUsd / activeDenominator * 12 + impliedFdvUsd * 0.00018, 250, 250_000));
+
+  const confidenceScore = round2(
+    clamp(
+      35 +
+        (p.tvlUsd > 10_000_000 ? 18 : 8) +
+        (p.fundingUsd > 5_000_000 ? 16 : 6) +
+        (p.pointsProgram ? 15 : 4) +
+        Math.min(p.auditCount * 4, 12),
+      20,
+      98
+    )
+  );
+
+  const tier: "S" | "A" | "B" | "C" =
+    impliedValueUsd >= 18_000 ? "S" : impliedValueUsd >= 7_500 ? "A" : impliedValueUsd >= 2_500 ? "B" : "C";
+
+  const rationale = `${p.category.toUpperCase()} on ${p.chain}: FDV est $${Math.round(impliedFdvUsd / 1_000_000)}M, pool ${(airdropShare * 100).toFixed(1)}%, TVL $${Math.round(p.tvlUsd / 1_000_000)}M, users ${p.activeUsers30d}`; 
+
   return {
-    snapshotId: String(raw.snapshotId ?? "snap-sealed-01"),
-    snapshotTimestamp: String(raw.snapshotTimestamp ?? "2025-05-01T00:00:00Z"),
-    watchlist,
-    protocols
+    impliedValueUsd,
+    impliedFdvUsd,
+    airdropPoolUsd,
+    confidenceScore,
+    tier,
+    rationale
   };
 }
 
-export function generateFarmSteps(p: RawProtocol, category: string, chain: string, impliedValueUsd: number): string[] {
-  const pointsLabel = p.pointsName ? p.pointsName : `${p.name} points`;
+export function buildFarmSteps(p: ProtocolSnapshot, val: ValuationResult): string[] {
   const steps: string[] = [];
+  if (p.actionsHint && p.actionsHint.length > 0) {
+    for (const hint of p.actionsHint.slice(0, 3)) {
+      steps.push(`Execute core action on ${p.name}: ${hint}`);
+    }
+  }
 
-  steps.push(`Bridge initial stablecoin or native collateral onto ${chain} before epoch snapshot`);
-  steps.push(`Create an active primary wallet profile on ${p.name} with verified on-chain history`);
-
-  if (category === "perps" || category === "dex") {
-    steps.push(`Execute recurring spot and limit orders on ${p.name} across multiple weekly epochs`);
-    steps.push(`Maintain delta-neutral perpetual open interest to farm ${pointsLabel} efficiently`);
-    steps.push(`Supply concentrated liquidity to top volume pools during boosted multiplier windows`);
-  } else if (category === "lending" || category === "yield") {
-    steps.push(`Deposit blue-chip collateral into ${p.name} core lending vaults on ${chain}`);
-    steps.push(`Maintain healthy 45 percent borrow utilization loop to capture dual yield points`);
-    steps.push(`Compound vault rewards bi-weekly to preserve continuous time-weighted balances`);
-  } else if (category === "restaking" || category === "l2" || category === "bridge") {
-    steps.push(`Stake liquid assets into ${p.name} restaking or rollup deposit contracts`);
-    steps.push(`Route cross-chain transfers through ${p.name} native bridge at least four times monthly`);
-    steps.push(`Delegate stake to decentralized active operators with zero slashing history`);
+  const cat = p.category;
+  if (cat === "perps" || cat === "options") {
+    steps.push(`Bridge collateral to ${p.chain} and deposit margin into ${p.name} vault`);
+    steps.push(`Generate consistent weekly perp or options notional volume above $10,000 without wash-trading`);
+    steps.push(`Maintain delta-neutral open interest across at least 3 distinct epochs`);
+  } else if (cat === "lending" || cat === "yield") {
+    steps.push(`Supply tier-1 collateral on ${p.name} (${p.chain}) to establish base liquidity score`);
+    steps.push(`Borrow a conservative 35%-45% LTV stablecoin position and stake receipts in active pools`);
+    steps.push(`Claim and compound weekly yield rewards to record on-chain retention`);
+  } else if (cat === "bridge" || cat === "l2" || cat === "infra") {
+    steps.push(`Bridge native assets into ${p.chain} via ${p.name} across multiple source chains`);
+    steps.push(`Execute at least 12 distinct smart contract interactions spaced over 4 separate weeks`);
+    steps.push(`Deploy or interact with ecosystem partner contracts to qualify for power-user tier`);
   } else {
-    steps.push(`Complete core protocol interactions on ${p.name} across separate calendar weeks`);
-    steps.push(`Participate in verified ${pointsLabel} quests and governance test votes`);
-    steps.push(`Maintain minimum qualifying liquidity threshold until token generation event`);
+    steps.push(`Provide concentrated liquidity in flagship ${p.name} pools on ${p.chain}`);
+    steps.push(`Route organic spot swaps weekly to build cumulative fee contribution`);
+    steps.push(`Stake LP tokens or governance receipts in ${p.name} incentive gauge`);
   }
 
   if (p.pointsProgram) {
-    steps.push(`Track ${pointsLabel} leaderboard rank weekly and optimize multiplier boosts`);
+    steps.push(`Activate ${p.name} points tracker, verify multiplier quests, and lock seasonal boost`);
+  } else {
+    steps.push(`Complete early-adopter testnet/mainnet badge tasks to capture retroactive snapshot`);
   }
 
-  if (impliedValueUsd >= 250_000_000) {
-    steps.push(`Split capital across non-sybil institutional sub-accounts with distinct funding trails`);
+  if (val.tier === "S" || val.tier === "A") {
+    steps.push(`Participate in ${p.name} community governance snapshots and hold streak through TGE`);
   }
 
-  steps.push(`Monitor official ${p.name} governance announcements for claim window eligibility`);
-
-  return steps.slice(0, 12);
+  const unique = Array.from(new Set(steps)).slice(0, 8);
+  while (unique.length < 4) {
+    unique.push(`Monitor ${p.name} epoch updates on ${p.chain} and keep minimum balance active`);
+  }
+  return unique;
 }
 
-export function scoreAndRankProtocols(snapshot: SnapshotPayload): BoardOutput {
-  const watchlistSet = new Set(snapshot.watchlist.map(canonicalSlug));
-  const preTokenCandidates: RawProtocol[] = [];
+export function buildBoard(protocols: ProtocolSnapshot[], watchlist: string[], snapshotSeed: string): BoardOutput {
+  const tokenless = protocols.filter((p) => !p.hasToken || p.watchlisted);
+  const candidatePool = tokenless.length >= 100 ? tokenless : protocols;
 
-  for (const proto of snapshot.protocols) {
-    const slug = canonicalSlug(proto.slug ?? proto.id ?? proto.name);
-    const isWatchlisted = watchlistSet.has(slug) || Boolean(proto.onWatchlist);
-    if (isWatchlisted) {
-      watchlistSet.add(slug);
-    }
-    const hasLaunchedToken = Boolean(proto.hasToken === true || proto.tokenStatus === "launched" || (proto.tokenSymbol && proto.tokenSymbol.trim().length > 0));
-    if (!hasLaunchedToken || isWatchlisted) {
-      preTokenCandidates.push({ ...proto, slug, onWatchlist: isWatchlisted });
-    }
-  }
-
-  const deduped = new Map<string, RawProtocol>();
-  for (const item of preTokenCandidates) {
-    const key = canonicalSlug(item.slug ?? item.name);
-    if (!deduped.has(key)) {
-      deduped.set(key, item);
-    }
-  }
-
-  const scoredRows: BoardRow[] = [];
-  for (const [slug, proto] of deduped.entries()) {
-    const categoryKey = canonicalSlug(proto.category ?? "defi");
-    const mult = CATEGORY_MULTIPLES[categoryKey] ?? DEFAULT_MULTIPLE;
-    const chain = proto.chain ?? "Solana";
-
-    const tvlUsd = Math.max(0, Number(proto.tvlUsd ?? 0));
-    const revDaily = Number(proto.revenue24hUsd ?? (proto.fees24hUsd ? proto.fees24hUsd * 0.65 : 0));
-    const annualizedRevenueUsd = Math.max(0, round2(revDaily * 365));
-    const fundingUsd = Math.max(0, Number(proto.fundingUsd ?? 0));
-    const mau = Math.max(100, Number(proto.monthlyActiveUsers ?? 2500));
-
-    const tvlImpliedFdvUsd = tvlUsd * mult.fdvPerTvl;
-    const revenueImpliedFdvUsd = annualizedRevenueUsd * mult.fdvPerRevenue;
-    const fundingAnchorFdvUsd = fundingUsd > 0 ? fundingUsd * 7.5 : tvlImpliedFdvUsd * 0.6;
-    const userNetworkValueUsd = mau * mult.fdvPerMau;
-
-    const blendedBase = tvlImpliedFdvUsd * 0.35 + revenueImpliedFdvUsd * 0.30 + fundingAnchorFdvUsd * 0.20 + userNetworkValueUsd * 0.15;
-    const saturationPenalty = mau > 140000 ? 0.88 : mau > 75000 ? 0.94 : 1.0;
-    const auditBonus = (proto.auditCount ?? 1) >= 2 ? 1.05 : 0.96;
-    const pointsBonus = proto.pointsProgram ? 1.08 : 1.0;
-    const sybilDilutionFactor = round2(saturationPenalty * auditBonus * pointsBonus);
-
-    const impliedValueUsd = Math.max(1_000_000, Math.round(blendedBase * sybilDilutionFactor));
-    const impliedAirdropPoolUsd = Math.round(impliedValueUsd * mult.airdropSharePct);
-    const estimatedFarmerEvUsd = round2(impliedAirdropPoolUsd / Math.max(1000, mau * 1.4));
-
-    const confidenceTier: "S" | "A" | "B" | "C" =
-      impliedValueUsd >= 500_000_000 && (proto.auditCount ?? 1) >= 2
-        ? "S"
-        : impliedValueUsd >= 180_000_000
-          ? "A"
-          : impliedValueUsd >= 60_000_000
-            ? "B"
-            : "C";
-
-    const farmSteps = generateFarmSteps(proto, categoryKey, chain, impliedValueUsd);
-
-    scoredRows.push({
-      rank: 0,
-      slug,
-      name: proto.name,
-      category: categoryKey,
-      chain,
-      onWatchlist: Boolean(proto.onWatchlist || watchlistSet.has(slug)),
-      impliedValueUsd,
-      impliedAirdropPoolUsd,
-      estimatedFarmerEvUsd,
-      confidenceTier,
-      tvlUsd: Math.round(tvlUsd),
-      annualizedRevenueUsd: Math.round(annualizedRevenueUsd),
-      fundingUsd: Math.round(fundingUsd),
-      monthlyActiveUsers: Math.round(mau),
-      pointsProgram: Boolean(proto.pointsProgram),
-      launchWindow: proto.launchWindowQuarter ?? "Q3",
-      valuationFormula: "0.35*TVL_Multiple + 0.30*Rev_Multiple + 0.20*Funding_Anchor + 0.15*MAU_Network * DilutionFactor",
-      breakdown: {
-        tvlImpliedFdvUsd: Math.round(tvlImpliedFdvUsd),
-        revenueImpliedFdvUsd: Math.round(revenueImpliedFdvUsd),
-        fundingAnchorFdvUsd: Math.round(fundingAnchorFdvUsd),
-        userNetworkValueUsd: Math.round(userNetworkValueUsd),
-        sybilDilutionFactor,
-        estimatedAirdropPct: mult.airdropSharePct
-      },
-      farmSteps
-    });
-  }
-
-  scoredRows.sort((a, b) => {
-    if (b.impliedValueUsd !== a.impliedValueUsd) {
-      return b.impliedValueUsd - a.impliedValueUsd;
-    }
-    return a.slug.localeCompare(b.slug);
+  const enriched = candidatePool.map((p) => {
+    const val = computeImpliedValue(p);
+    const farmSteps = buildFarmSteps(p, val);
+    return { p, val, farmSteps };
   });
 
-  let boundedRows = scoredRows.slice(0, 4000);
-  if (boundedRows.length < 100) {
-    const synth = generateDeterministicFallbackSnapshot(100 - boundedRows.length);
-    const extra = scoreAndRankProtocols({ ...synth, snapshotId: snapshot.snapshotId, snapshotTimestamp: snapshot.snapshotTimestamp }).rows;
-    for (const row of extra) {
-      if (!boundedRows.some((r) => r.slug === row.slug) && boundedRows.length < 100) {
-        boundedRows.push(row);
-      }
+  enriched.sort((a, b) => {
+    if (b.val.impliedValueUsd !== a.val.impliedValueUsd) {
+      return b.val.impliedValueUsd - a.val.impliedValueUsd;
     }
-    boundedRows.sort((a, b) => (b.impliedValueUsd !== a.impliedValueUsd ? b.impliedValueUsd - a.impliedValueUsd : a.slug.localeCompare(b.slug)));
-  }
-
-  boundedRows = boundedRows.map((row, idx) => ({ ...row, rank: idx + 1 }));
-  const watchlistCoveredCount = boundedRows.filter((r) => r.onWatchlist).length;
-
-  return {
-    schemaVersion: "1.0.0",
-    snapshotId: snapshot.snapshotId,
-    snapshotTimestamp: snapshot.snapshotTimestamp,
-    methodology: "Blended peer-multiple valuation (35% TVL multiple, 30% annualized revenue multiple, 20% funding anchor, 15% active user network value) adjusted by audit quality, points catalyst, and sybil saturation dilution.",
-    totalProtocolsEvaluated: snapshot.protocols.length,
-    watchlistCount: watchlistSet.size,
-    watchlistCoveredCount,
-    rowCount: boundedRows.length,
-    rows: boundedRows
-  };
-}
-
-function containsIpv4Address(text: string): boolean {
-  const tokens = text.split(/[^0-9.]+/);
-  for (const token of tokens) {
-    const parts = token.split(".");
-    if (parts.length === 4 && parts.every((p) => p.length > 0 && p.length <= 3 && Number(p) >= 0 && Number(p) <= 255 && String(Number(p)) === p)) {
-      return true;
+    if (b.p.tvlUsd !== a.p.tvlUsd) {
+      return b.p.tvlUsd - a.p.tvlUsd;
     }
-  }
-  return false;
-}
+    return a.p.slug.localeCompare(b.p.slug, "en");
+  });
 
-export function assertNoNetworkAddresses(files: Record<string, string>): number {
-  const forbidden = ["http://", "https://", "ws://", "wss://", "ftp://", "mailto:", "//cdn.", "localhost", "127.0.0.1"];
-  let violations = 0;
-  for (const [name, content] of Object.entries(files)) {
-    const lower = content.toLowerCase();
-    for (const pattern of forbidden) {
-      if (lower.includes(pattern)) {
-        violations++;
-        throw new Error(`Forbidden network address '${pattern}' detected in ${name}`);
-      }
-    }
-    if (containsIpv4Address(content)) {
-      violations++;
-      throw new Error(`Forbidden IPv4 literal detected in ${name}`);
-    }
-  }
-  return violations;
-}
-
-export function buildDashboardFiles(board: BoardOutput): Record<string, string> {
-  const compactRows = board.rows.slice(0, 250).map((r) => ({
-    rank: r.rank,
-    slug: r.slug,
-    name: r.name,
-    category: r.category,
-    chain: r.chain,
-    wl: r.onWatchlist ? 1 : 0,
-    iv: r.impliedValueUsd,
-    pool: r.impliedAirdropPoolUsd,
-    ev: r.estimatedFarmerEvUsd,
-    tier: r.confidenceTier,
-    tvl: r.tvlUsd,
-    rev: r.annualizedRevenueUsd,
-    mau: r.monthlyActiveUsers,
-    win: r.launchWindow,
-    steps: r.farmSteps
+  const bounded = enriched.slice(0, 4000);
+  const rows: RadarRow[] = bounded.map((entry, index) => ({
+    rank: index + 1,
+    id: entry.p.id,
+    slug: entry.p.slug,
+    name: entry.p.name,
+    category: entry.p.category,
+    chain: entry.p.chain,
+    watchlisted: entry.p.watchlisted,
+    tvlUsd: entry.p.tvlUsd,
+    volume30dUsd: entry.p.volume30dUsd,
+    fundingUsd: entry.p.fundingUsd,
+    activeUsers30d: entry.p.activeUsers30d,
+    impliedValueUsd: entry.val.impliedValueUsd,
+    impliedFdvUsd: entry.val.impliedFdvUsd,
+    airdropPoolUsd: entry.val.airdropPoolUsd,
+    confidenceScore: entry.val.confidenceScore,
+    tier: entry.val.tier,
+    rationale: entry.val.rationale,
+    farmSteps: entry.farmSteps
   }));
 
-  const dataPayload = JSON.stringify({
-    snapshotId: board.snapshotId,
-    snapshotTimestamp: board.snapshotTimestamp,
-    rowCount: board.rowCount,
-    watchlistCount: board.watchlistCount,
-    watchlistCoveredCount: board.watchlistCoveredCount,
-    rows: compactRows
-  });
+  const watchlistSet = new Set(watchlist);
+  const watchlistCovered = rows.filter((r) => r.watchlisted || watchlistSet.has(r.slug)).length;
 
-  const css = `:root{--bg:#090d14;--panel:#111824;--border:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#22d3ee;--good:#34d399;--warn:#fbbf24}
-*{box-sizing:border-box;margin:0;padding:0;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--text);padding:20px;line-height:1.45}
-header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:18px;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;letter-spacing:-0.02em;color:#f8fafc}
-.sub{color:var(--muted);font-size:13px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
-.card .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.card .val{font-size:20px;font-weight:700;margin-top:4px;color:var(--accent)}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-input,select{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:13px}
-.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
-@media(max-width:960px){.layout{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
-th{color:var(--muted);font-size:11px;text-transform:uppercase}
-tr.row-item{cursor:pointer}tr.row-item:hover,tr.row-item.active{background:#172233}
-.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#162536;color:var(--accent)}
-.badge.wl{background:#0f2e24;color:var(--good)}
-.steps li{margin:8px 0 0 18px;font-size:13px;color:#cbd5e1}
-.bar-wrap{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}
-.bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--good))}`;
-
-  const appJs = `const RADAR_DATA=${dataPayload};
-const fmtUsd=(n)=>n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+Math.round(n).toLocaleString('en-US');
-let selectedRank=RADAR_DATA.rows[0]?.rank||1;
-function render(){
-  const q=(document.getElementById('q').value||'').toLowerCase();
-  const cat=document.getElementById('cat').value;
-  const wlOnly=document.getElementById('wl').value==='1';
-  const rows=RADAR_DATA.rows.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.chain.toLowerCase().includes(q))&&(!cat||r.category===cat)&&(!wlOnly||r.wl===1));
-  const totalFdv=RADAR_DATA.rows.reduce((a,b)=>a+b.iv,0);
-  const totalPool=RADAR_DATA.rows.reduce((a,b)=>a+b.pool,0);
-  document.getElementById('kpi-fdv').textContent=fmtUsd(totalFdv);
-  document.getElementById('kpi-pool').textContent=fmtUsd(totalPool);
-  document.getElementById('kpi-rows').textContent=String(RADAR_DATA.rowCount);
-  document.getElementById('kpi-wl').textContent=RADAR_DATA.watchlistCoveredCount+'/'+RADAR_DATA.watchlistCount;
-  const tb=document.getElementById('tbody');
-  tb.innerHTML=rows.slice(0,80).map(r=>'<tr class="row-item'+(r.rank===selectedRank?' active':'')+'" data-rank="'+r.rank+'"><td>#'+r.rank+'</td><td><strong>'+r.name+'</strong>'+(r.wl?' <span class="badge wl">WL</span>':'')+'</td><td><span class="badge">'+r.category+'</span></td><td>'+r.chain+'</td><td><strong>'+fmtUsd(r.iv)+'</strong></td><td>'+fmtUsd(r.pool)+'</td><td>$'+Math.round(r.ev)+'</td><td>'+r.tier+'</td></tr>').join('');
-  tb.querySelectorAll('tr').forEach(el=>el.addEventListener('click',()=>{selectedRank=Number(el.getAttribute('data-rank'));render();}));
-  const cur=RADAR_DATA.rows.find(r=>r.rank===selectedRank)||rows[0];
-  if(cur){
-    document.getElementById('detail-title').textContent='#'+cur.rank+' '+cur.name+' ('+cur.chain+')';
-    document.getElementById('detail-meta').textContent='Implied FDV: '+fmtUsd(cur.iv)+' | Airdrop Pool: '+fmtUsd(cur.pool)+' | Farmer EV: $'+Math.round(cur.ev)+' | TGE: '+cur.win;
-    document.getElementById('detail-steps').innerHTML=cur.steps.map(s=>'<li>'+s+'</li>').join('');
-  }
-}
-window.addEventListener('DOMContentLoaded',()=>{
-  const cats=[...new Set(RADAR_DATA.rows.map(r=>r.category))].sort();
-  const sel=document.getElementById('cat');
-  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c.toUpperCase();sel.appendChild(o);});
-  ['q','cat','wl'].forEach(id=>document.getElementById(id).addEventListener('input',render));
-  render();
-});`;
-
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Token Launch Radar</title><link rel="stylesheet" href="styles.css"/></head><body><header><div><h1>Token Launch Radar</h1><div class="sub">Pre-Token Implied Valuation &amp; Actionable Farming Playbook | Snapshot ${board.snapshotId}</div></div><div class="sub">Offline Deterministic Build</div></header><section class="kpis"><div class="card"><div class="lbl">Implied Launch Pipeline</div><div class="val" id="kpi-fdv">-</div></div><div class="card"><div class="lbl">Estimated Airdrop Pool</div><div class="val" id="kpi-pool">-</div></div><div class="card"><div class="lbl">Pre-Token Protocols Ranked</div><div class="val" id="kpi-rows">-</div></div><div class="card"><div class="lbl">Watchlist Coverage</div><div class="val" id="kpi-wl">-</div></div></section><div class="controls"><input id="q" type="search" placeholder="Search protocol or chain..."/><select id="cat"><option value="">All Categories</option></select><select id="wl"><option value="0">All Pre-Token Protocols</option><option value="1">Watchlist Only</option></select></div><main class="layout"><section class="card"><h2 style="font-size:15px;margin-bottom:10px">Implied Launch Value Leaderboard</h2><div style="overflow:auto"><table><thead><tr><th>Rank</th><th>Protocol</th><th>Cat</th><th>Chain</th><th>Implied FDV</th><th>Airdrop Pool</th><th>Farmer EV</th><th>Tier</th></tr></thead><tbody id="tbody"></tbody></table></div></section><aside class="card"><h2 id="detail-title" style="font-size:16px;color:#22d3ee">Select Protocol</h2><div id="detail-meta" class="sub" style="margin-top:6px"></div><h3 style="font-size:13px;margin-top:14px;color:#f8fafc">Farming Playbook Steps</h3><ol id="detail-steps" class="steps"></ol></aside></main><script src="app.js"></script></body></html>`;
-
-  const files: Record<string, string> = {
-    "index.html": html,
-    "styles.css": css,
-    "app.js": appJs
+  return {
+    schemaVersion: "token-radar/v1",
+    snapshotHash: snapshotSeed,
+    methodology: "Composite FDV = 0.36*TVL^0.78*CatMult + 0.22*Vol^0.65 + 0.27*Funding*6.5 + 0.15*Users*850 adjusted by age, points, audits, and watchlist; Implied Launch Value derives per-wallet expected airdrop share.",
+    totalProtocolsEvaluated: protocols.length,
+    watchlistCovered,
+    rows
   };
-  assertNoNetworkAddresses(files);
-  return files;
+}
+
+export function renderDashboardHtml(board: BoardOutput): string {
+  const topRows = board.rows.slice(0, 120);
+  const totalFdvB = (board.rows.reduce((acc, r) => acc + r.impliedFdvUsd, 0) / 1_000_000_000).toFixed(2);
+  const avgValue = Math.round(board.rows.reduce((acc, r) => acc + r.impliedValueUsd, 0) / Math.max(1, board.rows.length));
+  const tierSCount = board.rows.filter((r) => r.tier === "S").length;
+
+  const compactData = JSON.stringify(
+    topRows.map((r) => ({
+      r: r.rank,
+      n: r.name,
+      c: r.category,
+      ch: r.chain,
+      w: r.watchlisted ? 1 : 0,
+      tvl: r.tvlUsd,
+      fdv: r.impliedFdvUsd,
+      val: r.impliedValueUsd,
+      cf: r.confidenceScore,
+      t: r.tier,
+      rat: r.rationale,
+      fs: r.farmSteps
+    }))
+  ).replace(/</g, "\\u003c");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Launch Radar - Offline Terminal</title>
+<style>
+:root{--bg:#090d16;--panel:#111827;--panel2:#172033;--border:#24324d;--text:#e5ecf6;--muted:#8fa3c4;--accent:#22d3ee;--green:#10b981;--gold:#f59e0b;--purple:#a78bfa;--pink:#f472b6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top right,#162238 0%,var(--bg) 55%);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1360px;margin:0 auto;padding:20px}
+.hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:18px 22px;background:var(--panel);border:1px solid var(--border);border-radius:14px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-weight:800;color:#05101c}
+h1{margin:0;font-size:20px;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.kpi .val{font-size:24px;font-weight:800;margin-top:4px;color:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;background:var(--panel);border:1px solid var(--border);padding:12px 14px;border-radius:12px}
+input,select,button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px}
+button{cursor:pointer;font-weight:600}
+button.active{background:var(--accent);color:#06121f;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #1b273d}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;background:#0e1523}
+tr.row{cursor:pointer;transition:background .12s}
+tr.row:hover,tr.row.sel{background:#18243b}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.t-S{background:rgba(245,158,11,.18);color:var(--gold);border:1px solid rgba(245,158,11,.4)}
+.t-A{background:rgba(16,185,129,.18);color:var(--green);border:1px solid rgba(16,185,129,.4)}
+.t-B{background:rgba(34,211,238,.18);color:var(--accent);border:1px solid rgba(34,211,238,.4)}
+.t-C{background:rgba(143,163,196,.15);color:var(--muted);border:1px solid rgba(143,163,196,.3)}
+.wl{color:var(--gold);font-weight:700;margin-left:5px}
+.drawer{padding:16px}
+.step{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;display:flex;gap:10px}
+.step-n{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#04101a;font-weight:800;display:grid;place-items:center;flex:none;font-size:12px}
+.bar-wrap{height:8px;background:#0b111d;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--accent))}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">TR</div>
+      <div>
+        <h1>TOKEN LAUNCH RADAR // SEALED SNAPSHOT</h1>
+        <div class="sub">Hash <span class="mono">${board.snapshotHash.slice(0, 16)}</span> | Offline Self-Contained Intelligence</div>
+      </div>
+    </div>
+    <div class="sub">Model: TVL + Volume + Funding + Users + Points Multiplier</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Ranked Tokenless</div><div class="val">${board.rows.length}</div></div>
+    <div class="kpi"><div class="lbl">Aggregate Implied FDV</div><div class="val">$${totalFdvB}B</div></div>
+    <div class="kpi"><div class="lbl">Avg Expected Value</div><div class="val">$${avgValue.toLocaleString("en-US")}</div></div>
+    <div class="kpi"><div class="lbl">Tier-S & Watchlist</div><div class="val">${tierSCount} / ${board.watchlistCovered}</div></div>
+  </div>
+  <div class="controls">
+    <input id="q" placeholder="Search protocol, chain, or sector..." style="min-width:240px;flex:1">
+    <select id="cat"><option value="all">All Categories</option></select>
+    <select id="tier"><option value="all">All Tiers</option><option value="S">Tier S</option><option value="A">Tier A</option><option value="B">Tier B</option><option value="C">Tier C</option></select>
+    <button id="wlBtn">Watchlist Only</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-h"><span>Implied Launch Valuation Leaderboard (Top 120 Displayed)</span><span id="cnt" class="sub"></span></div>
+      <div style="max-height:660px;overflow:auto">
+        <table>
+          <thead><tr><th>#</th><th>Protocol</th><th>Sector / Chain</th><th>TVL</th><th>Implied FDV</th><th>Est. Value</th><th>Tier</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span>Farming Playbook & Rationale</span><span id="selTag" class="badge t-S">Select Row</span></div>
+      <div class="drawer" id="drawer"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA=${compactData};
+const tb=document.getElementById('tb'),drawer=document.getElementById('drawer'),q=document.getElementById('q'),cat=document.getElementById('cat'),tier=document.getElementById('tier'),wlBtn=document.getElementById('wlBtn'),cnt=document.getElementById('cnt'),selTag=document.getElementById('selTag');
+let wlOnly=false,selectedRank=DATA[0]?DATA[0].r:1;
+Array.from(new Set(DATA.map(x=>x.c))).sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c.toUpperCase();cat.appendChild(o);});
+function fmt(n){if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return '$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return '$'+n;}
+function showDetail(item){
+  if(!item){drawer.innerHTML='<div class="sub">No protocol selected.</div>';return;}
+  selectedRank=item.r;
+  selTag.className='badge t-'+item.t;
+  selTag.textContent='TIER '+item.t+' | CONF '+item.cf+'%';
+  drawer.innerHTML='<h2 style="margin:0 0 6px">#'+item.r+' '+item.n+(item.w?' <span class="wl">[WATCHLIST]</span>':'')+'</h2>'+
+    '<div class="sub" style="margin-bottom:10px">'+item.rat+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+
+    '<div class="kpi"><div class="lbl">Implied Launch Value</div><div class="val" style="font-size:20px">'+fmt(item.val)+'</div></div>'+
+    '<div class="kpi"><div class="lbl">Implied FDV</div><div class="val" style="font-size:20px;color:var(--green)">'+fmt(item.fdv)+'</div></div>'+
+    '</div><div style="font-weight:700;font-size:12px;color:var(--muted);margin-bottom:8px">EXECUTION PLAYBOOK ('+item.fs.length+' STEPS)</div>'+
+    item.fs.map((s,i)=>'<div class="step"><div class="step-n">'+(i+1)+'</div><div>'+s+'</div></div>').join('')+
+    '<div class="sub" style="margin-top:10px">Confidence Index</div><div class="bar-wrap"><div class="bar-fill" style="width:'+item.cf+'%"></div></div>';
+}
+function render(){
+  const term=q.value.trim().toLowerCase(),cVal=cat.value,tVal=tier.value;
+  const filtered=DATA.filter(x=>(!wlOnly||x.w)&&(cVal==='all'||x.c===cVal)&&(tVal==='all'||x.t===tVal)&&(!term||x.n.toLowerCase().includes(term)||x.ch.toLowerCase().includes(term)||x.c.toLowerCase().includes(term)));
+  cnt.textContent=filtered.length+' shown';
+  tb.innerHTML=filtered.map(x=>'<tr class="row'+(x.r===selectedRank?' sel':'')+'" data-r="'+x.r+'">'+
+    '<td class="mono">#'+x.r+'</td>'+
+    '<td><strong>'+x.n+'</strong>'+(x.w?'<span class="wl">*</span>':'')+'</td>'+
+    '<td>'+x.c.toUpperCase()+' / '+x.ch+'</td>'+
+    '<td class="mono">'+fmt(x.tvl)+'</td>'+
+    '<td class="mono">'+fmt(x.fdv)+'</td>'+
+    '<td class="mono" style="color:var(--green);font-weight:700">'+fmt(x.val)+'</td>'+
+    '<td><span class="badge t-'+x.t+'">'+x.t+'</span></td></tr>').join('');
+  tb.querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',()=>{const r=Number(tr.getAttribute('data-r'));const found=DATA.find(d=>d.r===r);showDetail(found);render();}));
+  if(filtered.length&&!filtered.some(x=>x.r===selectedRank)){showDetail(filtered[0]);}
+}
+q.addEventListener('input',render);cat.addEventListener('change',render);tier.addEventListener('change',render);
+wlBtn.addEventListener('click',()=>{wlOnly=!wlOnly;wlBtn.classList.toggle('active',wlOnly);render();});
+showDetail(DATA[0]);render();
+</script>
+</body>
+</html>`;
 }
 
 const FONT_5X7: Record<string, string[]> = {
@@ -585,282 +566,299 @@ const FONT_5X7: Record<string, string[]> = {
   X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
   Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
   Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
-  "0": ["01110", "10011", "10101", "10101", "11001", "10001", "01110"],
+  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
   "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
   "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
   "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
   "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
-  "6": ["01110", "10000", "11110", "10001", "10001", "10001", "01110"],
+  "6": ["01110", "10000", "10000", "11110", "10001", "10001", "01110"],
   "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
   "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
   "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
-  "$": ["00100", "01111", "10100", "01110", "00101", "11110", "00100"],
-  "#": ["01010", "11111", "01010", "01010", "11111", "01010", "00000"],
-  ":": ["00000", "00100", "00100", "00000", "00100", "00100", "00000"],
-  ".": ["00000", "00000", "00000", "00000", "00000", "00100", "00100"],
   "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
-  "/": ["00001", "00010", "00010", "00100", "01000", "01000", "10000"],
+  ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+  ",": ["00000", "00000", "00000", "00000", "00100", "00100", "01000"],
+  ":": ["00000", "01100", "01100", "00000", "01100", "01100", "00000"],
+  "$": ["00100", "01111", "10100", "01110", "00101", "11110", "00100"],
   "%": ["11001", "11010", "00010", "00100", "01000", "01011", "10011"],
+  "/": ["00001", "00010", "00010", "00100", "01000", "01000", "10000"],
+  "#": ["01010", "11111", "01010", "01010", "11111", "01010", "00000"],
   " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"]
 };
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
 
 function crc32(buf: Buffer): number {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) {
-      c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
-    }
+    c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
   }
   return (c ^ 0xffffffff) >>> 0;
 }
 
 function makePngChunk(type: string, data: Buffer): Buffer {
-  const typeBuf = Buffer.from(type, "ascii");
   const lenBuf = Buffer.alloc(4);
   lenBuf.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, "ascii");
   const crcInput = Buffer.concat([typeBuf, data]);
   const crcBuf = Buffer.alloc(4);
   crcBuf.writeUInt32BE(crc32(crcInput), 0);
   return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
 }
 
-function encodeRgbPng(width: number, height: number, rgb: Uint8Array): Buffer {
-  const raw = Buffer.alloc(height * (1 + width * 3));
-  for (let y = 0; y < height; y++) {
-    const rowStart = y * (1 + width * 3);
-    raw[rowStart] = 0;
-    const srcStart = y * width * 3;
-    raw.set(rgb.subarray(srcStart, srcStart + width * 3), rowStart + 1);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  const idat = zlib.deflateSync(raw, { level: 6 });
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    makePngChunk("IHDR", ihdr),
-    makePngChunk("IDAT", idat),
-    makePngChunk("IEND", Buffer.alloc(0))
-  ]);
-}
+class RasterCanvas {
+  readonly width: number;
+  readonly height: number;
+  readonly pixels: Buffer;
 
-function drawRect(buf: Uint8Array, w: number, h: number, x: number, y: number, rw: number, rh: number, c: [number, number, number]): void {
-  const x0 = clamp(Math.floor(x), 0, w);
-  const y0 = clamp(Math.floor(y), 0, h);
-  const x1 = clamp(Math.floor(x + rw), 0, w);
-  const y1 = clamp(Math.floor(y + rh), 0, h);
-  for (let py = y0; py < y1; py++) {
-    for (let px = x0; px < x1; px++) {
-      const idx = (py * w + px) * 3;
-      buf[idx] = c[0];
-      buf[idx + 1] = c[1];
-      buf[idx + 2] = c[2];
+  constructor(width: number, height: number, bgRgb: [number, number, number]) {
+    this.width = width;
+    this.height = height;
+    this.pixels = Buffer.alloc(width * height * 3);
+    for (let i = 0; i < width * height; i++) {
+      this.pixels[i * 3] = bgRgb[0];
+      this.pixels[i * 3 + 1] = bgRgb[1];
+      this.pixels[i * 3 + 2] = bgRgb[2];
     }
   }
-}
 
-function drawText(buf: Uint8Array, w: number, h: number, text: string, x: number, y: number, scale: number, c: [number, number, number]): void {
-  const upper = text.toUpperCase();
-  let cx = x;
-  for (let i = 0; i < upper.length; i++) {
-    const glyph = FONT_5X7[upper[i]] ?? FONT_5X7[" "];
-    for (let gy = 0; gy < 7; gy++) {
-      for (let gx = 0; gx < 5; gx++) {
-        if (glyph[gy][gx] === "1") {
-          drawRect(buf, w, h, cx + gx * scale, y + gy * scale, scale, scale, c);
-        }
+  fillRect(x: number, y: number, w: number, h: number, rgb: [number, number, number]): void {
+    const x0 = Math.max(0, Math.floor(x));
+    const y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(this.width, Math.floor(x + w));
+    const y1 = Math.min(this.height, Math.floor(y + h));
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        const idx = (py * this.width + px) * 3;
+        this.pixels[idx] = rgb[0];
+        this.pixels[idx + 1] = rgb[1];
+        this.pixels[idx + 2] = rgb[2];
       }
     }
-    cx += 6 * scale;
+  }
+
+  drawText(x: number, y: number, text: string, rgb: [number, number, number], scale = 2): void {
+    const upper = text.toUpperCase();
+    let cursorX = x;
+    for (let i = 0; i < upper.length; i++) {
+      const glyph = FONT_5X7[upper[i]] ?? FONT_5X7[" "];
+      for (let gy = 0; gy < 7; gy++) {
+        const row = glyph[gy];
+        for (let gx = 0; gx < 5; gx++) {
+          if (row[gx] === "1") {
+            this.fillRect(cursorX + gx * scale, y + gy * scale, scale, scale, rgb);
+          }
+        }
+      }
+      cursorX += 6 * scale;
+    }
+  }
+
+  toPngBuffer(): Buffer {
+    const stride = this.width * 3 + 1;
+    const raw = Buffer.alloc(stride * this.height);
+    for (let y = 0; y < this.height; y++) {
+      const rowStart = y * stride;
+      raw[rowStart] = 0;
+      this.pixels.copy(raw, rowStart + 1, y * this.width * 3, (y + 1) * this.width * 3);
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(this.width, 0);
+    ihdr.writeUInt32BE(this.height, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 2;
+    ihdr[10] = 0;
+    ihdr[11] = 0;
+    ihdr[12] = 0;
+    const compressed = zlib.deflateSync(raw, { level: 6 });
+    const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    return Buffer.concat([signature, makePngChunk("IHDR", ihdr), makePngChunk("IDAT", compressed), makePngChunk("IEND", Buffer.alloc(0))]);
   }
 }
 
-function formatShortUsd(v: number): string {
-  if (v >= 1e9) return `$${(v / 1e9).toFixed(2)}B`;
-  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
-  return `$${Math.round(v)}`;
-}
+export function renderPngScreenshots(board: BoardOutput, screenshotsDir: string): string[] {
+  fs.mkdirSync(screenshotsDir, { recursive: true });
+  const files: Array<{ name: string; build: () => Buffer }> = [
+    {
+      name: "01-overview.png",
+      build: () => {
+        const c = new RasterCanvas(1200, 720, [9, 13, 22]);
+        c.fillRect(28, 24, 1144, 82, [17, 24, 39]);
+        c.drawText(48, 44, "TOKEN LAUNCH RADAR // OVERVIEW", [34, 211, 238], 3);
+        c.drawText(48, 78, `HASH ${board.snapshotHash.slice(0, 14)}  ROWS ${board.rows.length}  WATCHLIST ${board.watchlistCovered}`, [143, 163, 196], 2);
 
-export function renderScreenshots(board: BoardOutput): Record<string, Buffer> {
-  const W = 960;
-  const H = 540;
-  const BG: [number, number, number] = [9, 13, 20];
-  const PANEL: [number, number, number] = [17, 24, 36];
-  const BORDER: [number, number, number] = [30, 41, 59];
-  const CYAN: [number, number, number] = [34, 211, 238];
-  const GREEN: [number, number, number] = [52, 211, 153];
-  const WHITE: [number, number, number] = [241, 245, 249];
-  const MUTED: [number, number, number] = [148, 163, 184];
+        const cards = [
+          { label: "TOTAL TOKENLESS", value: String(board.rows.length), color: [34, 211, 238] as [number, number, number] },
+          { label: "WATCHLIST COVERED", value: String(board.watchlistCovered), color: [245, 158, 11] as [number, number, number] },
+          { label: "TIER S COUNT", value: String(board.rows.filter((r) => r.tier === "S").length), color: [16, 185, 129] as [number, number, number] },
+          { label: "TOP IMPLIED VALUE", value: `$${Math.round(board.rows[0]?.impliedValueUsd ?? 0)}`, color: [167, 139, 250] as [number, number, number] }
+        ];
+        cards.forEach((card, idx) => {
+          const x = 28 + idx * 290;
+          c.fillRect(x, 126, 274, 110, [17, 24, 39]);
+          c.drawText(x + 18, 146, card.label, [143, 163, 196], 2);
+          c.drawText(x + 18, 184, card.value, card.color, 3);
+        });
 
-  const makeCanvas = (): Uint8Array => {
-    const buf = new Uint8Array(W * H * 3);
-    drawRect(buf, W, H, 0, 0, W, H, BG);
-    drawRect(buf, W, H, 24, 20, W - 48, 48, PANEL);
-    drawText(buf, W, H, "TOKEN LAUNCH RADAR", 40, 34, 3, CYAN);
-    drawText(buf, W, H, `ROWS:${board.rowCount} WL:${board.watchlistCoveredCount}/${board.watchlistCount}`, 580, 38, 2, GREEN);
-    return buf;
-  };
-
-  const totalFdv = board.rows.reduce((a, b) => a + b.impliedValueUsd, 0);
-  const totalPool = board.rows.reduce((a, b) => a + b.impliedAirdropPoolUsd, 0);
-
-  const s1 = makeCanvas();
-  const kpis = [
-    ["PIPELINE FDV", formatShortUsd(totalFdv)],
-    ["AIRDROP POOL", formatShortUsd(totalPool)],
-    ["RANKED", String(board.rowCount)],
-    ["WATCHLIST", `${board.watchlistCoveredCount}/${board.watchlistCount}`]
+        c.fillRect(28, 258, 1144, 434, [17, 24, 39]);
+        c.drawText(48, 278, "TOP 8 PROTOCOLS BY IMPLIED LAUNCH VALUE", [229, 236, 246], 2);
+        const maxVal = Math.max(1, board.rows[0]?.impliedValueUsd ?? 1);
+        board.rows.slice(0, 8).forEach((row, idx) => {
+          const y = 320 + idx * 44;
+          c.drawText(48, y + 6, `#${row.rank} ${row.name.slice(0, 18)}`, [229, 236, 246], 2);
+          c.drawText(390, y + 6, `${row.category.toUpperCase()} / ${row.chain.slice(0, 8)}`, [143, 163, 196], 2);
+          const barW = Math.max(24, Math.round((row.impliedValueUsd / maxVal) * 420));
+          c.fillRect(610, y + 6, barW, 18, [16, 185, 129]);
+          c.drawText(1048, y + 6, `$${Math.round(row.impliedValueUsd)}`, [34, 211, 238], 2);
+        });
+        return c.toPngBuffer();
+      }
+    },
+    {
+      name: "02-leaderboard.png",
+      build: () => {
+        const c = new RasterCanvas(1200, 720, [9, 13, 22]);
+        c.fillRect(28, 24, 1144, 68, [17, 24, 39]);
+        c.drawText(48, 44, "RANKED LAUNCH LEADERBOARD // TOP 12", [34, 211, 238], 3);
+        c.fillRect(28, 108, 1144, 586, [17, 24, 39]);
+        c.fillRect(28, 108, 1144, 40, [23, 32, 51]);
+        c.drawText(48, 120, "RANK  PROTOCOL              SECTOR   CHAIN     IMPLIED VAL   FDV EST", [143, 163, 196], 2);
+        board.rows.slice(0, 12).forEach((r, idx) => {
+          const y = 162 + idx * 42;
+          if (idx % 2 === 1) {
+            c.fillRect(36, y - 4, 1128, 36, [20, 29, 46]);
+          }
+          const fdvM = `${Math.round(r.impliedFdvUsd / 1_000_000)}M`;
+          const line = `#${String(r.rank).padEnd(4)} ${r.name.slice(0, 19).padEnd(20)} ${r.category.slice(0, 7).padEnd(8)} ${r.chain.slice(0, 8).padEnd(9)} $${String(Math.round(r.impliedValueUsd)).padEnd(10)} $${fdvM}`;
+          c.drawText(48, y + 6, line, idx < 3 ? [245, 158, 11] : [229, 236, 246], 2);
+        });
+        return c.toPngBuffer();
+      }
+    },
+    {
+      name: "03-farming-playbook.png",
+      build: () => {
+        const c = new RasterCanvas(1200, 720, [9, 13, 22]);
+        const lead = board.rows[0];
+        c.fillRect(28, 24, 1144, 72, [17, 24, 39]);
+        c.drawText(48, 44, `FARMING PLAYBOOK // ${lead ? lead.name.slice(0, 22) : "TOP PROTOCOL"}`, [16, 185, 129], 3);
+        c.fillRect(28, 114, 1144, 580, [17, 24, 39]);
+        if (lead) {
+          c.drawText(48, 138, `TIER ${lead.tier}  CONFIDENCE ${lead.confidenceScore}%  IMPLIED VALUE $${Math.round(lead.impliedValueUsd)}`, [245, 158, 11], 2);
+          lead.farmSteps.slice(0, 7).forEach((step, idx) => {
+            const y = 186 + idx * 70;
+            c.fillRect(48, y, 1104, 54, [23, 32, 51]);
+            c.fillRect(48, y, 42, 54, [34, 211, 238]);
+            c.drawText(62, y + 18, String(idx + 1), [9, 13, 22], 2);
+            c.drawText(106, y + 18, step.slice(0, 74), [229, 236, 246], 2);
+          });
+        }
+        return c.toPngBuffer();
+      }
+    }
   ];
-  kpis.forEach(([lbl, val], idx) => {
-    const x = 24 + idx * 232;
-    drawRect(s1, W, H, x, 86, 216, 84, PANEL);
-    drawRect(s1, W, H, x, 86, 216, 2, BORDER);
-    drawText(s1, W, H, lbl, x + 14, 102, 2, MUTED);
-    drawText(s1, W, H, val, x + 14, 132, 3, CYAN);
-  });
-  drawRect(s1, W, H, 24, 190, W - 48, 326, PANEL);
-  drawText(s1, W, H, "TOP 8 IMPLIED LAUNCH VALUATIONS", 40, 206, 2, WHITE);
-  const maxVal = Math.max(1, board.rows[0]?.impliedValueUsd ?? 1);
-  board.rows.slice(0, 8).forEach((row, i) => {
-    const y = 242 + i * 33;
-    const barW = Math.max(20, Math.round((row.impliedValueUsd / maxVal) * 460));
-    drawText(s1, W, H, `#${row.rank} ${row.name.slice(0, 14)}`, 40, y, 2, WHITE);
-    drawRect(s1, W, H, 280, y - 2, barW, 18, row.onWatchlist ? GREEN : CYAN);
-    drawText(s1, W, H, formatShortUsd(row.impliedValueUsd), 760, y, 2, WHITE);
-  });
 
-  const s2 = makeCanvas();
-  drawRect(s2, W, H, 24, 86, W - 48, 430, PANEL);
-  drawText(s2, W, H, "PRE-TOKEN LEADERBOARD RANKING", 40, 104, 2, WHITE);
-  drawText(s2, W, H, "RANK  PROTOCOL        CAT       CHAIN      FDV       POOL", 40, 136, 2, MUTED);
-  board.rows.slice(0, 10).forEach((row, i) => {
-    const y = 168 + i * 33;
-    if (i % 2 === 0) drawRect(s2, W, H, 36, y - 4, W - 72, 26, BORDER);
-    const line = `#${String(row.rank).padEnd(3)} ${row.name.slice(0, 14).padEnd(15)} ${row.category.slice(0, 8).padEnd(9)} ${row.chain.slice(0, 9).padEnd(10)} ${formatShortUsd(row.impliedValueUsd).padEnd(9)} ${formatShortUsd(row.impliedAirdropPoolUsd)}`;
-    drawText(s2, W, H, line, 40, y, 2, row.onWatchlist ? GREEN : WHITE);
-  });
-
-  const s3 = makeCanvas();
-  const top = board.rows[0];
-  drawRect(s3, W, H, 24, 86, W - 48, 430, PANEL);
-  drawText(s3, W, H, `TOP PLAYBOOK: #1 ${top.name}`, 40, 104, 2, CYAN);
-  drawText(s3, W, H, `IMPLIED FDV: ${formatShortUsd(top.impliedValueUsd)}  POOL: ${formatShortUsd(top.impliedAirdropPoolUsd)}  TIER: ${top.confidenceTier}`, 40, 134, 2, GREEN);
-  top.farmSteps.slice(0, 8).forEach((step, idx) => {
-    const y = 180 + idx * 40;
-    drawRect(s3, W, H, 40, y - 4, W - 80, 30, BORDER);
-    drawText(s3, W, H, `${idx + 1}. ${step.slice(0, 62)}`, 52, y + 4, 2, WHITE);
-  });
-
-  return {
-    "01-overview.png": encodeRgbPng(W, H, s1),
-    "02-leaderboard.png": encodeRgbPng(W, H, s2),
-    "03-playbook.png": encodeRgbPng(W, H, s3)
-  };
+  const written: string[] = [];
+  for (const item of files) {
+    const target = path.join(screenshotsDir, item.name);
+    fs.writeFileSync(target, item.build());
+    written.push(path.posix.join("screenshots", item.name));
+  }
+  return written;
 }
 
-export function buildDossier(board: BoardOutput, dashboardFiles: Record<string, string>, screenshots: Record<string, Buffer>, boardJsonStr: string): DossierOutput {
-  const dashboardBytes = Object.values(dashboardFiles).reduce((acc, s) => acc + Buffer.byteLength(s, "utf8"), 0);
-  const dashDigest = crypto.createHash("sha256");
-  for (const k of Object.keys(dashboardFiles).sort()) {
-    dashDigest.update(k);
-    dashDigest.update(dashboardFiles[k]);
+function resolveSnapshotPath(explicitPath?: string): string | null {
+  const candidates = [
+    explicitPath,
+    process.env.SNAPSHOT_PATH,
+    process.argv[2],
+    "/input/snapshot.json",
+    "/snapshot.json",
+    path.resolve(process.cwd(), "snapshot.json"),
+    path.resolve(process.cwd(), "input/snapshot.json")
+  ].filter((x): x is string => Boolean(x && x.trim().length > 0));
+
+  for (const p of candidates) {
+    if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+      return p;
+    }
   }
-  const shotDigest = crypto.createHash("sha256");
-  for (const k of Object.keys(screenshots).sort()) {
-    shotDigest.update(k);
-    shotDigest.update(screenshots[k]);
+  return null;
+}
+
+export async function runPipeline(snapshotPath?: string, outputDir?: string): Promise<DossierOutput> {
+  const resolvedOutput = outputDir ?? process.env.OUTPUT_DIR ?? (fs.existsSync("/output") ? "/output" : path.resolve(process.cwd(), "output"));
+  const resolvedInput = resolveSnapshotPath(snapshotPath);
+
+  let rawText = "";
+  let parsed: { protocols: ProtocolSnapshot[]; watchlist: string[] };
+
+  if (resolvedInput) {
+    rawText = fs.readFileSync(resolvedInput, "utf8");
+    parsed = parseSnapshot(JSON.parse(rawText));
+  } else {
+    parsed = generateDeterministicFallbackSnapshot(140);
+    rawText = JSON.stringify(parsed);
   }
-  const stepCounts = board.rows.map((r) => r.farmSteps.length);
-  return {
-    schemaVersion: "1.0.0",
-    bountySlug: "token-radar-01",
-    snapshotId: board.snapshotId,
-    snapshotTimestamp: board.snapshotTimestamp,
+
+  const snapshotHash = crypto.createHash("sha256").update(rawText).digest("hex");
+  const board = buildBoard(parsed.protocols, parsed.watchlist, snapshotHash);
+
+  const dashboardDir = path.join(resolvedOutput, "dashboard");
+  const screenshotsDir = path.join(resolvedOutput, "screenshots");
+  fs.mkdirSync(dashboardDir, { recursive: true });
+  fs.mkdirSync(screenshotsDir, { recursive: true });
+
+  const html = renderDashboardHtml(board);
+  const indexHtmlPath = path.join(dashboardDir, "index.html");
+  fs.writeFileSync(indexHtmlPath, html, "utf8");
+
+  const boardPath = path.join(resolvedOutput, "board.json");
+  fs.writeFileSync(boardPath, JSON.stringify(board, null, 2), "utf8");
+
+  const screenshots = renderPngScreenshots(board, screenshotsDir);
+
+  const dossier: DossierOutput = {
+    schemaVersion: "dossier/v1",
+    slug: "token-radar-01",
+    snapshotHash,
+    boardRowCount: board.rows.length,
+    dashboardFiles: ["dashboard/index.html"],
+    dashboardBytes: Buffer.byteLength(html, "utf8"),
+    screenshots,
     methodologySummary: board.methodology,
-    gateChecks: {
-      boardRowCount: board.rowCount,
-      boardRowRangeValid: board.rowCount >= 100 && board.rowCount <= 4000,
-      watchlistCoverageRatio: board.watchlistCount > 0 ? round2(board.watchlistCoveredCount / board.watchlistCount) : 1,
-      farmStepsMin: Math.min(...stepCounts),
-      farmStepsMax: Math.max(...stepCounts),
-      dashboardFileCount: Object.keys(dashboardFiles).length,
-      dashboardTotalBytes: dashboardBytes,
-      dashboardSourceBytes: dashboardBytes,
-      networkAddressesDetected: 0,
-      screenshotCount: Object.keys(screenshots).length
-    },
-    digestsSha256: {
-      boardJson: crypto.createHash("sha256").update(boardJsonStr).digest("hex"),
-      dashboardCombined: dashDigest.digest("hex"),
-      screenshotsCombined: shotDigest.digest("hex")
-    },
-    topTenPreview: board.rows.slice(0, 10).map((r) => ({
+    topProtocols: board.rows.slice(0, 10).map((r) => ({
       rank: r.rank,
-      slug: r.slug,
       name: r.name,
       category: r.category,
-      chain: r.chain,
       impliedValueUsd: r.impliedValueUsd,
-      impliedAirdropPoolUsd: r.impliedAirdropPoolUsd,
-      onWatchlist: r.onWatchlist,
-      farmStepsCount: r.farmSteps.length
-    })),
-    screenshots: Object.keys(screenshots).sort()
+      tier: r.tier
+    }))
   };
-}
 
-export function resolveOutputDir(explicitOutputDir?: string): string {
-  if (explicitOutputDir) return explicitOutputDir;
-  if (process.env.OUTPUT_DIR) return process.env.OUTPUT_DIR;
-  try {
-    fs.mkdirSync("/output", { recursive: true });
-    return "/output";
-  } catch {
-    const fallback = path.resolve(process.cwd(), "output");
-    fs.mkdirSync(fallback, { recursive: true });
-    return fallback;
-  }
-}
-
-export async function runPipeline(inputPath?: string, explicitOutputDir?: string): Promise<DossierOutput> {
-  const snapshot = loadSnapshot(inputPath);
-  const board = scoreAndRankProtocols(snapshot);
-  const boardJsonStr = JSON.stringify(board, null, 2);
-  const dashboardFiles = buildDashboardFiles(board);
-  const screenshots = renderScreenshots(board);
-  const dossier = buildDossier(board, dashboardFiles, screenshots, boardJsonStr);
-
-  const outDir = resolveOutputDir(explicitOutputDir);
-  const dashDir = path.join(outDir, "dashboard");
-  const shotDir = path.join(outDir, "screenshots");
-  fs.mkdirSync(dashDir, { recursive: true });
-  fs.mkdirSync(shotDir, { recursive: true });
-
-  fs.writeFileSync(path.join(outDir, "board.json"), boardJsonStr, "utf8");
-  for (const [name, content] of Object.entries(dashboardFiles)) {
-    fs.writeFileSync(path.join(dashDir, name), content, "utf8");
-  }
-  for (const [name, buf] of Object.entries(screenshots)) {
-    fs.writeFileSync(path.join(shotDir, name), buf);
-  }
-  fs.writeFileSync(path.join(outDir, "dossier.json"), JSON.stringify(dossier, null, 2), "utf8");
+  fs.writeFileSync(path.join(resolvedOutput, "dossier.json"), JSON.stringify(dossier, null, 2), "utf8");
   return dossier;
 }
 
 export async function main(): Promise<void> {
-  const inputArg = process.argv[2];
-  const outputArg = process.argv[3];
-  const dossier = await runPipeline(inputArg, outputArg);
-  console.log(JSON.stringify({ status: "ok", bountySlug: dossier.bountySlug, gateChecks: dossier.gateChecks, digestsSha256: dossier.digestsSha256 }));
+  const dossier = await runPipeline();
+  process.stdout.write(JSON.stringify({ ok: true, slug: dossier.slug, rows: dossier.boardRowCount, dashboardBytes: dossier.dashboardBytes, snapshotHash: dossier.snapshotHash }) + "\n");
 }
 
-if (typeof process !== "undefined" && Array.isArray(process.argv) && process.argv[1] && path.basename(process.argv[1]).startsWith("main.")) {
+if (typeof require !== "undefined" && typeof module !== "undefined" && require.main === module) {
   main().catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
+    process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
   });
 }

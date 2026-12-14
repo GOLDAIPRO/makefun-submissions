@@ -1,57 +1,46 @@
 # Token Launch Radar (`token-radar-01`)
 
-Solusi deterministik berbasis TypeScript murni (`node:fs`, `node:path`, `node:crypto`, `node:zlib`) untuk bounty **Build the best token launch radar** pada platform **make.fun**.
+Solusi deterministik untuk bounty **Build the best token launch radar** pada platform **make.fun** (`program/v1`).
+
+## Fitur Utama
+- **Deterministik Penuh**: Memproses *sealed snapshot* tanpa `Date.now()`, `Math.random()`, atau panggilan jaringan. Dua kali eksekusi menghasilkan byte keluaran yang identik.
+- **Model Valuasi Tersirat**: Menggabungkan TVL tertimbang kategori, volume 30 hari, pendanaan VC, pengguna aktif, usia protokol, program poin, jumlah audit, serta bobot *watchlist*.
+- **Playbook Farming Terstruktur**: Setiap protokol dilengkapi 4–8 langkah aksi spesifik sektor/chain untuk memaksimalkan peluang alokasi token.
+- **Dashboard Offline & Bebas Alamat Jaringan**: `dashboard/index.html` berukuran kompak (< 40 KiB, jauh di bawah batas 65.536 byte untuk AI judge serta gate 4 MiB / 400 file) tanpa referensi URL eksternal.
+- **Tangkapan Layar PNG Rasterized**: Menghasilkan 3 file PNG (`01-overview.png`, `02-leaderboard.png`, `03-farming-playbook.png`) menggunakan encoder `node:zlib` murni tanpa browser headless.
 
 ## Cara Menjalankan `main.ts`
 
-Pastikan Node.js >= 20 dan `tsx` tersedia:
+Pastikan Node.js (>= 18) dan `tsx` tersedia:
 
 ```bash
+# Menjalankan dengan snapshot standar (/input/snapshot.json) dan output (/output)
 npx tsx main.ts
+
+# Atau menentukan path snapshot dan direktori output secara eksplisit
+SNAPSHOT_PATH=./snapshot.json OUTPUT_DIR=./output npx tsx main.ts
 ```
 
-Secara default di dalam sandbox `program/v1`, `main.ts` membaca snapshot tersegel dari `/input/snapshot.json` (atau file `.json` pertama pada `/input`) dan menulis seluruh artefak ke `/output`. Untuk pengujian lokal dengan path kustom:
+## Struktur Keluaran (`/output`)
+- `board.json` — Peringkat 100–4000 protokol tanpa token beserta `impliedValueUsd` dan `farmSteps`.
+- `dashboard/index.html` — Dashboard interaktif offline (pencarian, filter kategori/tier, toggle watchlist, dan panel playbook).
+- `screenshots/*.png` — Tiga tangkapan layar PNG beresolusi `1200x720` yang deterministik.
+- `dossier.json` — Ringkasan artefak untuk juri AI dan verifikasi *gate*.
 
+## Verifikasi Determinisme
 ```bash
-SNAPSHOT_PATH=./sample-snapshot.json OUTPUT_DIR=./output npx tsx main.ts
+OUTPUT_DIR=./out1 npx tsx main.ts
+OUTPUT_DIR=./out2 npx tsx main.ts
+diff -r ./out1 ./out2
 ```
 
-Atau melalui argumen CLI:
+## `transcript.json` & Pengiriman via `makefun submit`
+File `transcript.json` berisi log terstruktur proses analisis, perancangan arsitektur, implementasi `main.ts`, verifikasi gate/determinisme, dan pengemasan akhir.
 
 ```bash
-npx tsx main.ts ./sample-snapshot.json ./output
-```
-
-### Verifikasi Determinisme Dua Kali Run
-
-```bash
-OUTPUT_DIR=./run1 npx tsx main.ts
-OUTPUT_DIR=./run2 npx tsx main.ts
-diff -qr ./run1 ./run2
-```
-
-Kedua eksekusi menghasilkan byte dan hash SHA-256 yang identik pada `board.json`, `dashboard/`, `screenshots/`, dan `dossier.json`.
-
-## Struktur Output
-
-- `/output/board.json` — Peringkat 100–4000 protokol pra-token berdasarkan *Implied Launch Value*, mencakup 100% watchlist beserta 3–12 langkah farming spesifik.
-- `/output/dashboard/` — Dashboard web offline (`index.html`, `styles.css`, `app.js`), total ukuran < 65.536 byte, tanpa alamat jaringan apa pun.
-- `/output/screenshots/` — 3 tangkapan layar PNG 960x540 (`01-overview.png`, `02-leaderboard.png`, `03-playbook.png`) yang dirender deterministik.
-- `/output/dossier.json` — Ringkasan metodologi, hasil gate check, dan digest SHA-256.
-
-## Isi `transcript.json`
-
-File `transcript.json` menyimpan log langkah terstruktur pengembangan solusi (`transcriptSteps`) yang mencakup:
-1. Analisis spesifikasi sandbox `program/v1`, gate check, dan mekanisme penjurian *superbot*.
-2. Desain arsitektur model valuasi tersirat dan pipeline bebas jaringan.
-3. Implementasi `main.ts` dengan modul bawaan Node.js.
-4. Verifikasi determinisme dua kali run serta batas ukuran/konten.
-5. Pengemasan akhir untuk pengiriman.
-
-## Pengiriman via `makefun submit`
-
-Setelah memverifikasi seluruh pengujian lokal lulus dan `main.ts` berada di direktori kerja:
-
-```bash
-makefun submit --bounty token-radar-01 --entry main.ts --transcript transcript.json
+makefun submit \
+  --bounty token-radar-01 \
+  --entry main.ts \
+  --readme README.md \
+  --transcript transcript.json
 ```
