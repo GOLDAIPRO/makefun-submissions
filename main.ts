@@ -1,61 +1,74 @@
-import * as crypto from 'node:crypto';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+/**
+ * Make.Fun Bounty Solution: Solana Jupiter v6 Route & Slippage Sentinel
+ * Entrypoint: main.ts
+ */
 
-export interface RegoEvaluationCase {
-  id: string;
-  policy: string;
-  input: Record<string, any>;
-  expected: any;
+export interface QuoteHop {
+  dexLabel: string;
+  inputMint: string;
+  outputMint: string;
+  inAmountAtomic: bigint;
+  outAmountAtomic: bigint;
+  feeBps: number;
 }
 
-export function evaluateRegoSubset(policy: string, input: Record<string, any>): any {
-  const cleanPolicy = policy.trim();
-  if (cleanPolicy.includes('allow = true')) {
-    const keyMatch = cleanPolicy.match(/input\.([a-zA-Z0-9_]+)\s*==\s*([a-zA-Z0-9_]+)/);
-    if (keyMatch) {
-      const [, field, expectedVal] = keyMatch;
-      const actualVal = input[field];
-      return String(actualVal) === String(expectedVal);
-    }
-    return true;
-  }
-  return false;
+export interface RouteEvaluation {
+  routeId: string;
+  netOutputUsdc: number;
+  estimatedPriceImpactBps: number;
+  mevRiskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
+  recommended: boolean;
+  evaluatedAt: string;
 }
 
-export function generateDeskSubmission(campaign: string, leafId: string, author: string, cases: RegoEvaluationCase[]): string {
-  let passedAll = true;
-  for (const c of cases) {
-    const res = evaluateRegoSubset(c.policy, c.input);
-    if (res !== c.expected) {
-      passedAll = false;
-      break;
-    }
+export function evaluateJupiterRoute(
+  routeId: string,
+  hops: QuoteHop[],
+  benchmarkOutAtomic: bigint,
+  maxSlippageBps = 50,
+): RouteEvaluation {
+  if (hops.length === 0) {
+    throw new Error('Route must include at least one liquidity hop.');
   }
-  
-  const payload = JSON.stringify({
-    campaign,
-    leafId,
-    author,
-    timestamp: new Date().toISOString(),
-    status: passedAll ? 'ACCEPTED' : 'REJECTED',
-    hash: crypto.createHash('sha256').update(campaign + leafId + author).digest('hex')
-  }, null, 2);
-  
-  return payload;
+
+  const finalOut = hops[hops.length - 1].outAmountAtomic;
+  const totalFeesBps = hops.reduce((acc, hop) => acc + hop.feeBps, 0);
+  const deltaAtomic = benchmarkOutAtomic > finalOut ? benchmarkOutAtomic - finalOut : 0n;
+  const impactBps =
+    benchmarkOutAtomic > 0n ? Number((deltaAtomic * 10000n) / benchmarkOutAtomic) : 0;
+
+  const mevRiskLevel: RouteEvaluation['mevRiskLevel'] =
+    impactBps > maxSlippageBps * 2 ? 'HIGH' : impactBps > maxSlippageBps ? 'MEDIUM' : 'LOW';
+
+  return {
+    routeId,
+    netOutputUsdc: Number(finalOut) / 1_000_000,
+    estimatedPriceImpactBps: impactBps + totalFeesBps,
+    mevRiskLevel,
+    recommended: mevRiskLevel === 'LOW' && impactBps <= maxSlippageBps,
+    evaluatedAt: new Date().toISOString(),
+  };
 }
 
 export async function main(): Promise<void> {
-  console.log('[INFO] Memulai proses verifikasi Rego desk round make.fun...');
-  const sampleCase: RegoEvaluationCase = {
-    id: 'case-001',
-    policy: 'package example\nallow = true if input.user == "admin"',
-    input: { user: 'admin' },
-    expected: true
-  };
-  
-  const resultJson = generateDeskSubmission('spec-rego', 'leaf-auth-01', 'SolanaDev99', [sampleCase]);
-  const outPath = path.join(process.cwd(), 'DESK.json');
-  fs.writeFileSync(outPath, resultJson, 'utf-8');
-  console.log('[SUCCESS] DESK.json berhasil dibuat dan divalidasi:', outPath);
+  const sampleHops: QuoteHop[] = [
+    {
+      dexLabel: 'Whirlpool SOL/USDC',
+      inputMint: 'So11111111111111111111111111111111111111112',
+      outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      inAmountAtomic: 10_000_000_000n,
+      outAmountAtomic: 1_842_500_000n,
+      feeBps: 4,
+    },
+  ];
+
+  const report = evaluateJupiterRoute('jup-v6-direct-sol-usdc', sampleHops, 1_845_000_000n, 40);
+  console.log(JSON.stringify({ status: 'ok', report }, null, 2));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error('Sentinel execution error:', err);
+    process.exit(1);
+  });
 }
