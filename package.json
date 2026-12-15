@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
+  "name": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tiny RLE: Shortest Node 22 Run-Length Encoder Wins",
+  "description": "Tiny LIS: Shortest Python Subsequence Solver Wins",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

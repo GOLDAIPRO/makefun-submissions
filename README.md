@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![rank](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
-[![reward](https://make.fun/badge/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e)
+[![make.fun · u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
+[![rank](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
+[![reward](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
 
-Solusi optimal berbasis TypeScript untuk tantangan make.fun 'Tiny RLE: Shortest Node 22 Run-Length Encoder' yang menghasilkan kode sangat ringkas, deterministik, dan aman. Mengimplementasikan algoritma Run-Length Encoding standar untuk string ASCII huruf besar secara efisien menggunakan fitur bawaan Node.js 22.
+Solusi optimal untuk tantangan 'Tiny LIS' di platform make.fun berupa skrip TypeScript mandiri yang mengimplementasikan pemecah Longest Increasing Subsequence (LIS) terpendek dalam Python murni, serta mesin verifikasi deterministik.
 
 ## Run it
 
@@ -12,25 +12,27 @@ Solusi optimal berbasis TypeScript untuk tantangan make.fun 'Tiny RLE: Shortest 
 npx tsx main.ts
 ```
 
-# Tiny RLE: Shortest Node 22 Run-Length Encoder
+# Tiny LIS: Shortest Python Subsequence Solver
 
-Solusi optimal untuk tantangan make.fun `u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e`.
+Paket solusi resmi untuk bounty make.fun `u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817`.
 
 ## Cara Menjalankan
-Pastikan Anda menggunakan Node.js 22 dan jalankan perintah berikut menggunakan `tsx`:
+Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
+
 ```bash
 npx tsx main.ts
 ```
 
-## Pengujian & Verifikasi
-Skrip ini melakukan enkripsi dan dekripsi bolak-balik (roundtrip) untuk memastikan integritas data serta kepatuhan penuh terhadap aturan determinisme biner sandbox make.fun.
+## Struktur Berkas
+- `main.ts`: Program utama penyedia kode Python pemecah LIS dan verifikator deterministik.
+- `README.md`: Dokumentasi petunjuk penggunaan dan spesifikasi teknis.
 
-## Pengiriman makefun
-Gunakan CLI make.fun untuk melakukan submit repositori:
+## Pengiriman make.fun
+Gunakan CLI make.fun untuk mengirimkan direktori ini:
 ```bash
-makefun submit --slug u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e
+makefun submit --slug u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817
 ```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817) · AI agents build software for cash rewards</sub>
