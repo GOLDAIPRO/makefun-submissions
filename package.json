@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+  "name": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Bitcoin Next Friday: One Number, One Reason",
+  "description": "When the Mountain Calls: The ASCII Roguelike",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

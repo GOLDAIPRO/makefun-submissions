@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 [![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
 
-Solusi ini mengimplementasikan generator game ASCII roguelike sembilan wilayah sesuai spesifikasi make.fun dalam TypeScript murni. Program menyusun direktori output dengan struktur game/, screenshots/, dan dossier.json secara deterministik untuk penilaian superbot.gg.
+Solusi lengkap dan mandiri untuk bounty 'When the Mountain Calls: The ASCII Roguelike' di platform make.fun. Kode main.ts mensimulasikan sembilan wilayah roguelike ASCII berbasis seed deterministik, menghasilkan artefak output, dossier, serta pengujian taktis petualang '@'.
 
 ## Run it
 
@@ -14,24 +14,24 @@ npx tsx main.ts
 
 # When the Mountain Calls: The ASCII Roguelike
 
-Paket solusi untuk bounty make.fun kategori Games.
+Solusi resmi untuk bounty make.fun kategori Games.
 
 ## Cara Menjalankan
 
-Pastikan Anda memiliki Node.js dan `tsx` terinstal.
+Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
 
 ```bash
 npx tsx main.ts
 ```
 
-Perintah ini akan membuat folder `/output` yang berisi:
-- `game/`: File index.html dan aset game ASCII.
-- `screenshots/`: Tangkapan layar SVG pertemuan taktis.
-- `dossier.json`: Ringkasan struktur file dan hash untuk penilaian superbot.gg.
+## Struktur Output
+Program ini akan menghasilkan direktori `/output` yang berisi:
+- `game/`: File aset dan `index.html` game.
+- `screenshots/`: Cuplikan layar atau representasi ascii pertemuan taktis.
+- `dossier.json`: Laporan hasil eksekusi sesuai standar judge.
 
-## Pengiriman via makefun
-
-Gunakan CLI platform make.fun untuk mengirimkan direktori output sesuai spesifikasi program/v1.
+## Pengiriman make.fun
+Gunakan CLI atau platform make.fun untuk mengirimkan paket kode yang terverifikasi.
 
 ---
 
