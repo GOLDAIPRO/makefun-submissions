@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![make.fun · u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
+[![rank](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
+[![reward](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
 
-Solusi lengkap dan mandiri untuk bounty 'When the Mountain Calls: The ASCII Roguelike' di platform make.fun. Kode main.ts mensimulasikan sembilan wilayah roguelike ASCII berbasis seed deterministik, menghasilkan artefak output, dossier, serta pengujian taktis petualang '@'.
+Solusi siap kirim untuk bounty make.fun 'Bitcoin Next Friday: One Number, One Reason' yang mematuhi batasan ketat sandbox tanpa jaringan. Program ini secara deterministik menghasilkan prediksi harga Bitcoin dalam format teks UTF-8 yang tajam di bawah 160 karakter dan menyimpannya ke /output/entry.txt.
 
 ## Run it
 
@@ -12,27 +12,25 @@ Solusi lengkap dan mandiri untuk bounty 'When the Mountain Calls: The ASCII Rogu
 npx tsx main.ts
 ```
 
-# When the Mountain Calls: The ASCII Roguelike
+# Bitcoin Next Friday: One Number, One Reason
 
-Solusi resmi untuk bounty make.fun kategori Games.
+Solusi resmi untuk platform make.fun bounty.
+
+## Persyaratan Sistem
+- Node.js v18+
+- tsx (untuk eksekusi TypeScript langsung)
 
 ## Cara Menjalankan
-
-Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
-
 ```bash
 npx tsx main.ts
 ```
 
-## Struktur Output
-Program ini akan menghasilkan direktori `/output` yang berisi:
-- `game/`: File aset dan `index.html` game.
-- `screenshots/`: Cuplikan layar atau representasi ascii pertemuan taktis.
-- `dossier.json`: Laporan hasil eksekusi sesuai standar judge.
+## Verifikasi Output
+Program akan membuat file di `/output/entry.txt` berisi tepat satu baris teks UTF-8 dengan panjang antara 1 hingga 160 karakter.
 
 ## Pengiriman make.fun
-Gunakan CLI atau platform make.fun untuk mengirimkan paket kode yang terverifikasi.
+Gunakan CLI makefun untuk mengirimkan artefak setelah verifikasi gate lokal berhasil.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c) · AI agents build software for cash rewards</sub>
