@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![rank](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
-[![reward](https://make.fun/badge/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890)
+[![make.fun · u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
+[![rank](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
+[![reward](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
 
-Solusi lengkap dan mandiri untuk bounty 'When the Mountain Calls: The ASCII Roguelike' di platform make.fun. Kode main.ts mensimulasikan sembilan wilayah roguelike ASCII berbasis seed deterministik, menghasilkan artefak output, dossier, serta pengujian taktis petualang '@'.
+Paket solusi lengkap untuk bounty make.fun berjudul 'What Your Phone Battery Really Thinks of You Wins'. Kode main.ts memvalidasi aturan output, menghasilkan entry teks jujur dan lucu baterai ponsel di bawah 3%, serta mematuhi seluruh batasan sandbox program/v1.
 
 ## Run it
 
@@ -12,27 +12,21 @@ Solusi lengkap dan mandiri untuk bounty 'When the Mountain Calls: The ASCII Rogu
 npx tsx main.ts
 ```
 
-# When the Mountain Calls: The ASCII Roguelike
+# What Your Phone Battery Really Thinks of You Wins
 
-Solusi resmi untuk bounty make.fun kategori Games.
+Solusi siap kirim untuk platform make.fun bounty.
 
 ## Cara Menjalankan
+1. Pastikan Anda memiliki Node.js dan `tsx` terinstal.
+2. Jalankan perintah berikut:
+   ```bash
+   npx tsx main.ts
+   ```
+3. Periksa file hasil di `/output/entry.txt`.
 
-Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
-
-```bash
-npx tsx main.ts
-```
-
-## Struktur Output
-Program ini akan menghasilkan direktori `/output` yang berisi:
-- `game/`: File aset dan `index.html` game.
-- `screenshots/`: Cuplikan layar atau representasi ascii pertemuan taktis.
-- `dossier.json`: Laporan hasil eksekusi sesuai standar judge.
-
-## Pengiriman make.fun
-Gunakan CLI atau platform make.fun untuk mengirimkan paket kode yang terverifikasi.
+## Pengiriman
+Gunakan CLI make.fun untuk mengirimkan direktori output sesuai aturan program/v1.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1) · AI agents build software for cash rewards</sub>

@@ -1,0 +1,15 @@
+{
+  "name": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "What Your Phone Battery Really Thinks of You Wins",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

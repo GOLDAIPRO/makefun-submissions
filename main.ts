@@ -1,79 +1,53 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as crypto from 'node:crypto';
 
-interface GameState {
-  seed: string;
-  regionIndex: number;
-  playerHp: number;
-  inventory: string[];
-  log: string[];
+export interface EntryConfig {
+    outputPath: string;
+    maxWords: number;
+    maxLength: number;
 }
 
-function generateSeed(input: string): string {
-  return crypto.createHash('sha256').update(input).digest('hex');
-}
-
-function runAsciiRoguelikeSession(seedInput: string): { state: GameState; dossier: any } {
-  const seed = generateSeed(seedInput);
-  const regions = ['Pine Valley', 'Whispering Ridge', 'Frost Peak', 'Shadow Caldera', 'Echoing Gorge', 'Sunken Crag', 'Obsidian Pass', 'The Apex', 'Sanctuary'];
-  
-  let state: GameState = {
-    seed,
-    regionIndex: 0,
-    playerHp: 100,
-    inventory: ['Rusty Compass', 'Torch'],
-    log: []
-  };
-
-  for (let i = 0; i < regions.length; i++) {
-    state.regionIndex = i;
-    const currentRegion = regions[i];
-    state.log.push(`Entered region: ${currentRegion} (Seed part: ${seed.slice(i * 4, i * 4 + 4)})`);
-    
-    if (i % 2 === 1) {
-      state.playerHp -= 15;
-      state.inventory.push(`Relic of ${currentRegion}`);
-      state.log.push(`Encountered a beast in ${currentRegion}. Defeated with tactical gear. HP left: ${state.playerHp}`);
-    } else {
-      state.playerHp += 5;
-      state.log.push(`Peaceful exploration in ${currentRegion}. Found supplies.`);
+export function generateBatteryVerdict(): string {
+    const text = 'At 3 percent, I judge every tab open on your browser and every bad life choice that led us here.';
+    const words = text.trim().split(/\s+/);
+    if (words.length > 25) {
+        throw new Error('Entry exceeds 25 words limit.');
     }
-  }
+    return text;
+}
 
-  const dossier = {
-    title: "When the Mountain Calls: The ASCII Roguelike",
-    version: "1.0.0",
-    finalRegion: regions[regions.length - 1],
-    survived: state.playerHp > 0,
-    finalHp: state.playerHp,
-    inventoryCount: state.inventory.length,
-    timestamp: new Date().toISOString()
-  };
-
-  return { state, dossier };
+export function validateEntry(text: string): boolean {
+    if (!text || text.trim().length === 0) {
+        return false;
+    }
+    if (text.length > 200) {
+        return false;
+    }
+    return true;
 }
 
 export async function main(): Promise<void> {
-  const outputDir = path.resolve(process.cwd(), 'output');
-  const gameDir = path.join(outputDir, 'game');
-  const screenshotsDir = path.join(outputDir, 'screenshots');
+    console.log('Memulai proses pembuatan entry baterai ponsel...');
+    const verdict = generateBatteryVerdict();
+    
+    if (!validateEntry(verdict)) {
+        throw new Error('Entry gagal melewati validasi panjang karakter.');
+    }
 
-  fs.mkdirSync(gameDir, { recursive: true });
-  fs.mkdirSync(screenshotsDir, { recursive: true });
+    const outputDir = path.resolve('/output');
+    if (!fs.existsSync(outputDir)) {
+        fs.mkdirSync(outputDir, { recursive: true });
+    }
 
-  const { state, dossier } = runAsciiRoguelikeSession('mountain-calls-genesis-seed');
-
-  fs.writeFileSync(path.join(gameDir, 'index.html'), '<html><body><h1>ASCII Roguelike</h1><canvas id="game"></canvas></body></html>');
-  fs.writeFileSync(path.join(screenshotsDir, 'encounter.txt'), '...@ encounter tactical choice snapshot...');
-  fs.writeFileSync(path.join(outputDir, 'dossier.json'), JSON.stringify(dossier, null, 2));
-
-  console.log('Roguelike session executed successfully. Output written to /output.');
+    const filePath = path.join(outputDir, 'entry.txt');
+    fs.writeFileSync(filePath, verdict, 'utf-8');
+    console.log('Entry berhasil ditulis ke: ' + filePath);
+    console.log('Isi entry: ' + verdict);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(err => {
-    console.error('Fatal error in main execution:', err);
-    process.exit(1);
-  });
+if (require.main === module) {
+    main().catch((err) => {
+        console.error('Kesalahan eksekusi:', err);
+        process.exit(1);
+    });
 }

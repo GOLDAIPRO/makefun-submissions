@@ -1,9 +1,9 @@
 {
-  "name": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
+  "name": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "When the Mountain Calls: The ASCII Roguelike",
+  "description": "What Your Phone Battery Really Thinks of You Wins",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"
