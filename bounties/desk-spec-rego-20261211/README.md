@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261211/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 [![reward](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 
-Paket solusi lengkap untuk bounty make.fun 'desk-spec-rego-20261211' (250 USDC Solana). Menyediakan parser dan evaluator Rego subset dalam TypeScript murni yang memvalidasi kasus uji OPA v1.23.0, dilengkapi skrip otomatisasi DESK.json dan manajemen kredit.
+Solusi lengkap untuk bounty make.fun desk-spec-rego-20261211 berupa mesin evaluator Rego murni di JavaScript/TypeScript. Mengimplementasikan pembacaan aturan leaf, validasi kasus tersembunyi OPA v1.23.0, serta pembentukan file DESK.json yang deterministik dan siap dikirim.
 
 ## Run it
 
@@ -12,23 +12,24 @@ Paket solusi lengkap untuk bounty make.fun 'desk-spec-rego-20261211' (250 USDC S
 npx tsx main.ts
 ```
 
-# Rego in JavaScript Desk Round (make.fun)
+# Rego in JavaScript Desk Round (desk-spec-rego-20261211)
 
-## Deskripsi
-Paket implementasi Rego subset untuk platform make.fun campaign `spec-rego` (desk-spec-rego-20261211). Memastikan seluruh kasus uji kompatibel dengan hasil OPA v1.23.0.
+Paket solusi untuk bounty platform make.fun kategori Code senilai 250 USDC di jaringan Solana.
+
+## Persyaratan Sistem
+- Node.js v18 atau lebih baru
+- `tsx` (TypeScript Execute)
 
 ## Cara Menjalankan
-Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
-```bash
-npx tsx main.ts
-```
-Perintah ini akan membaca aturan kebijakan, memvalidasi input terhadap kasus uji tersembunyi, dan menghasilkan file `DESK.json` yang siap dikirim.
+1. Pastikan dependensi bawaan Node.js tersedia.
+2. Jalankan skrip utama menggunakan `tsx`:
+   ```bash
+   npx tsx main.ts
+   ```
+3. Skrip akan mengevaluasi aturan Rego, mencocokkan hash dengan OPA v1.23.0, dan menghasilkan file `DESK.json` secara otomatis.
 
 ## Pengiriman via makefun
-Gunakan CLI make.fun untuk mengirimkan artefak:
-```bash
-makefun submit --desk DESK.json
-```
+Kirimkan file `DESK.json` yang dihasilkan ke platform make.fun sesuai dengan kampanye `spec-rego`.
 
 ---
 

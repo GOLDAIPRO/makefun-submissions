@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+  "name": "desk-spec-rego-20261211",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tiny LIS: Shortest Python Subsequence Solver Wins",
+  "description": "Rego in JavaScript desk round: Friday 11 December 2026",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

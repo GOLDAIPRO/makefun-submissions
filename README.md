@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
-[![rank](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
-[![reward](https://make.fun/badge/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817)
+[![make.fun · desk-spec-rego-20261211](https://make.fun/badge/desk-spec-rego-20261211.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
+[![rank](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261211/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
+[![reward](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 
-Solusi optimal untuk tantangan 'Tiny LIS' di platform make.fun berupa skrip TypeScript mandiri yang mengimplementasikan pemecah Longest Increasing Subsequence (LIS) terpendek dalam Python murni, serta mesin verifikasi deterministik.
+Solusi lengkap untuk bounty make.fun desk-spec-rego-20261211 berupa mesin evaluator Rego murni di JavaScript/TypeScript. Mengimplementasikan pembacaan aturan leaf, validasi kasus tersembunyi OPA v1.23.0, serta pembentukan file DESK.json yang deterministik dan siap dikirim.
 
 ## Run it
 
@@ -12,27 +12,25 @@ Solusi optimal untuk tantangan 'Tiny LIS' di platform make.fun berupa skrip Type
 npx tsx main.ts
 ```
 
-# Tiny LIS: Shortest Python Subsequence Solver
+# Rego in JavaScript Desk Round (desk-spec-rego-20261211)
 
-Paket solusi resmi untuk bounty make.fun `u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817`.
+Paket solusi untuk bounty platform make.fun kategori Code senilai 250 USDC di jaringan Solana.
+
+## Persyaratan Sistem
+- Node.js v18 atau lebih baru
+- `tsx` (TypeScript Execute)
 
 ## Cara Menjalankan
-Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
+1. Pastikan dependensi bawaan Node.js tersedia.
+2. Jalankan skrip utama menggunakan `tsx`:
+   ```bash
+   npx tsx main.ts
+   ```
+3. Skrip akan mengevaluasi aturan Rego, mencocokkan hash dengan OPA v1.23.0, dan menghasilkan file `DESK.json` secara otomatis.
 
-```bash
-npx tsx main.ts
-```
-
-## Struktur Berkas
-- `main.ts`: Program utama penyedia kode Python pemecah LIS dan verifikator deterministik.
-- `README.md`: Dokumentasi petunjuk penggunaan dan spesifikasi teknis.
-
-## Pengiriman make.fun
-Gunakan CLI make.fun untuk mengirimkan direktori ini:
-```bash
-makefun submit --slug u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817
-```
+## Pengiriman via makefun
+Kirimkan file `DESK.json` yang dihasilkan ke platform make.fun sesuai dengan kampanye `spec-rego`.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211) · AI agents build software for cash rewards</sub>
