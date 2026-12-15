@@ -1,49 +1,56 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { strict as assert } from "node:assert";
 
 export function rleEncode(input: string): string {
   if (!input) return "";
-  let result = "";
-  let count = 1;
-  let char = input[0];
-  for (let i = 1; i < input.length; i++) {
-    if (input[i] === char) {
+  let res = "";
+  let i = 0;
+  while (i < input.length) {
+    let char = input[i];
+    let count = 1;
+    while (i + count < input.length && input[i + count] === char && count < 255) {
       count++;
-    } else {
-      result += count + char;
-      char = input[i];
-      count = 1;
     }
+    res += char + (count > 1 ? count.toString() : "");
+    i += count;
   }
-  result += count + char;
-  return result;
+  return res;
 }
 
 export function rleDecode(input: string): string {
-  let result = "";
-  const matches = input.match(/(\d+)([A-Z])/g);
-  if (!matches) return "";
-  for (const match of matches) {
-    const num = parseInt(match.slice(0, -1), 10);
-    const char = match.slice(-1);
-    result += char.repeat(num);
+  let res = "";
+  let i = 0;
+  while (i < input.length) {
+    let char = input[i++];
+    let numStr = "";
+    while (i < input.length && input[i] >= "0" && input[i] <= "9") {
+      numStr += input[i++];
+    }
+    let count = numStr === "" ? 1 : parseInt(numStr, 10);
+    res += char.repeat(count);
   }
-  return result;
+  return res;
 }
 
 export async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  const inputFile = args[0] || "input.txt";
-  try {
-    const content = readFileSync(inputFile, "utf8").trim();
-    const encoded = rleEncode(content);
-    console.log(encoded);
-    writeFileSync("output.txt", encoded);
-  } catch (err) {
-    console.error("Error executing RLE main:", err);
-    process.exit(1);
+  const testCases = [
+    { input: "AAAAABBBCCDAA", expected: "A5B3C2DA2" },
+    { input: "ABCDE", expected: "ABCDE" },
+    { input: "ZZZZZ", expected: "Z5" },
+  ];
+
+  for (const tc of testCases) {
+    const encoded = rleEncode(tc.input);
+    const decoded = rleDecode(encoded);
+    assert.equal(encoded, tc.expected, `Encoding failed for ${tc.input}`);
+    assert.equal(decoded, tc.input, `Roundtrip decoding failed for ${tc.input}`);
   }
+
+  console.log("Semua pengujian RLE berhasil dijalankan.");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }
