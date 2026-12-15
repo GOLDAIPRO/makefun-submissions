@@ -1,9 +1,12 @@
 {
-  "name": "spl-token-escrow-verifier",
+  "name": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "Bitcoin Next Friday: One Number, One Reason",
   "scripts": {
-    "start": "tsx main.ts"
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "tsx": "^4.21.0",

@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
 [![reward](https://make.fun/badge/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c)
 
-Solusi siap kirim untuk platform make.fun bounty 'Bitcoin Next Friday: One Number, One Reason'. Program ini menghasilkan satu baris teks ringkas yang berisi prediksi harga USD Bitcoin untuk hari Jumat depan beserta satu alasan utama yang tajam, ditulis langsung ke /output/entry.txt sesuai spesifikasi ketat sandbox.
+Solusi siap kirim untuk bounty make.fun 'Bitcoin Next Friday: One Number, One Reason' yang mematuhi batasan ketat sandbox tanpa jaringan. Program ini secara deterministik menghasilkan prediksi harga Bitcoin dalam format teks UTF-8 yang tajam di bawah 160 karakter dan menyimpannya ke /output/entry.txt.
 
 ## Run it
 
@@ -14,25 +14,22 @@ npx tsx main.ts
 
 # Bitcoin Next Friday: One Number, One Reason
 
-Solusi resmi untuk bounty make.fun kategori Growth.
+Solusi resmi untuk platform make.fun bounty.
 
 ## Persyaratan Sistem
 - Node.js v18+
-- tsx
+- tsx (untuk eksekusi TypeScript langsung)
 
 ## Cara Menjalankan
 ```bash
 npx tsx main.ts
 ```
 
-## Validasi Output
-Program akan membuat folder `/output` jika belum ada dan menulis teks ke `/output/entry.txt` dengan panjang antara 1 hingga 160 karakter.
+## Verifikasi Output
+Program akan membuat file di `/output/entry.txt` berisi tepat satu baris teks UTF-8 dengan panjang antara 1 hingga 160 karakter.
 
-## Pengiriman
-Gunakan CLI makefun untuk mengirimkan artefak:
-```bash
-makefun submit --slug u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c
-```
+## Pengiriman make.fun
+Gunakan CLI makefun untuk mengirimkan artefak setelah verifikasi gate lokal berhasil.
 
 ---
 

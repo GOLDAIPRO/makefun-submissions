@@ -1,46 +1,56 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-export interface PredictionOutput {
-    text: string;
-    characterCount: number;
-    isValid: boolean;
+interface PredictionConfig {
+  targetDate: string;
+  predictedPrice: number;
+  reason: string;
 }
 
-export function generatePrediction(): string {
-    const predictionLine = "BTC USD 98500: Institutional supply absorption outpaces miner distribution ahead of macro liquidity expansion.";
-    return predictionLine;
+export function calculateNextFriday(): Date {
+  const now = new Date();
+  const resultDate = new Date(now);
+  const day = now.getDay();
+  const daysUntilFriday = (5 - day + 7) % 7;
+  resultDate.setDate(now.getDate() + (daysUntilFriday === 0 ? 7 : daysUntilFriday));
+  return resultDate;
 }
 
-export function validateEntry(text: string): boolean {
-    if (!text || typeof text !== 'string') return false;
-    const trimmed = text.trim();
-    if (trimmed.length === 0 || trimmed.length > 160) return false;
-    return true;
+export function generateEntryText(): string {
+  const friday = calculateNextFriday();
+  const dateStr = friday.toISOString().split('T')[0];
+  const config: PredictionConfig = {
+    targetDate: dateStr,
+    predictedPrice: 98500,
+    reason: 'Institutional ETF inflows and sustained macroeconomic liquidity expansion driving structural breakout.'
+  };
+  
+  const line = `BTC ${config.targetDate}: $${config.predictedPrice} - ${config.reason}`;
+  if (line.length > 160) {
+    throw new Error('Entry exceeds 160 characters limit');
+  }
+  return line;
 }
 
-export async function main(): void {
+export async function main(): Promise<void> {
+  try {
     const outputDir = path.resolve('/output');
-    const outputPath = path.join(outputDir, 'entry.txt');
-
-    const text = generatePrediction();
-
-    if (!validateEntry(text)) {
-        throw new Error('Entry fails validation constraints: must be 1-160 non-whitespace characters.');
-    }
-
     if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
+      fs.mkdirSync(outputDir, { recursive: true });
     }
-
-    fs.writeFileSync(outputPath, text, 'utf-8');
-    console.log(`[make.fun] Entry successfully written to ${outputPath}`);
-    console.log(`[make.fun] Content: "${text}" (${text.length} chars)`);
+    
+    const entryContent = generateEntryText();
+    const outputPath = path.join(outputDir, 'entry.txt');
+    
+    fs.writeFileSync(outputPath, entryContent, 'utf8');
+    console.log('Successfully wrote entry to:', outputPath);
+    console.log('Content:', entryContent);
+  } catch (error) {
+    console.error('Error generating entry:', error);
+    process.exit(1);
+  }
 }
 
-if (require.main === module) {
-    main().catch((err) => {
-        console.error('[make.fun Error]', err);
-        process.exit(1);
-    });
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main();
 }
