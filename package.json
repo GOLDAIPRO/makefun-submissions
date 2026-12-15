@@ -1,10 +1,12 @@
 {
-  "name": "solana-jupiter-arb-sentinel",
+  "name": "desk-spec-rego-20261211",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "Rego in JavaScript desk round: Friday 11 December 2026",
   "scripts": {
     "start": "tsx main.ts",
-    "verify": "tsc --noEmit"
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "tsx": "^4.21.0",

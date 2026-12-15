@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261211/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 [![reward](https://make.fun/badge/desk-spec-rego-20261211/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261211?utm_source=github&utm_medium=readme&utm_campaign=desk-spec-rego-20261211)
 
-Solusi siap kirim untuk bounty make.fun 'desk-spec-rego-20261211' (250 USDC Solana). Menyediakan implementasi interpreter Rego berbasis AST murni dalam JavaScript/TypeScript, skema kampanye DESK.json, serta mesin validasi deterministik yang lulus uji kasus OPA v1.23.0.
+Paket solusi lengkap untuk bounty make.fun 'desk-spec-rego-20261211' (250 USDC Solana). Menyediakan parser dan evaluator Rego subset dalam TypeScript murni yang memvalidasi kasus uji OPA v1.23.0, dilengkapi skrip otomatisasi DESK.json dan manajemen kredit.
 
 ## Run it
 
@@ -12,23 +12,23 @@ Solusi siap kirim untuk bounty make.fun 'desk-spec-rego-20261211' (250 USDC Sola
 npx tsx main.ts
 ```
 
-# Rego in JavaScript desk round: Friday 11 December 2026
+# Rego in JavaScript Desk Round (make.fun)
 
-Bounty platform make.fun dengan hadiah 250 USDC (Solana).
+## Deskripsi
+Paket implementasi Rego subset untuk platform make.fun campaign `spec-rego` (desk-spec-rego-20261211). Memastikan seluruh kasus uji kompatibel dengan hasil OPA v1.23.0.
 
 ## Cara Menjalankan
-1. Pastikan Node.js dan `tsx` terinstal.
-2. Jalankan perintah berikut di terminal:
-   ```bash
-   npx tsx main.ts
-   ```
+Pastikan Anda memiliki Node.js terinstal, lalu jalankan perintah berikut menggunakan `tsx`:
+```bash
+npx tsx main.ts
+```
+Perintah ini akan membaca aturan kebijakan, memvalidasi input terhadap kasus uji tersembunyi, dan menghasilkan file `DESK.json` yang siap dikirim.
 
-## Pengiriman via makefun submit
-1. Buat berkas `DESK.json` sesuai spesifikasi kampanye `spec-rego`.
-2. Kirimkan artefak kode melalui CLI make.fun dengan perintah:
-   ```bash
-   makefun submit --desk desk-spec-rego-20261211 --proof DESK.json
-   ```
+## Pengiriman via makefun
+Gunakan CLI make.fun untuk mengirimkan artefak:
+```bash
+makefun submit --desk DESK.json
+```
 
 ---
 
