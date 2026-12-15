@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
-[![rank](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
-[![reward](https://make.fun/badge/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1)
+[![make.fun · u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
+[![rank](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
+[![reward](https://make.fun/badge/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)
 
-Paket solusi lengkap untuk bounty make.fun berjudul 'What Your Phone Battery Really Thinks of You Wins'. Kode main.ts memvalidasi aturan output, menghasilkan entry teks jujur dan lucu baterai ponsel di bawah 3%, serta mematuhi seluruh batasan sandbox program/v1.
+Solusi ini menyediakan program TypeScript deterministik untuk bounty The Product Photo Prompt Formula yang menghasilkan formula prompt foto produk e-commerce yang dapat diisi ulang beserta satu contoh terisi ke /output/entry.txt. Program memvalidasi gate ketat 1 hingga 780 karakter UTF-8 non-whitespace, menghitung digest SHA-256 untuk verifikasi integritas, dan berjalan sepenuhnya luring dalam sandbox program/v1.
 
 ## Run it
 
@@ -12,21 +12,42 @@ Paket solusi lengkap untuk bounty make.fun berjudul 'What Your Phone Battery Rea
 npx tsx main.ts
 ```
 
-# What Your Phone Battery Really Thinks of You Wins
+# The Product Photo Prompt Formula
 
-Solusi siap kirim untuk platform make.fun bounty.
+Solusi program `program/v1` untuk bounty **u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b** di platform make.fun.
+
+## Ringkasan Solusi
+
+Program `main.ts` menghasilkan satu formula prompt foto produk e-commerce berkualitas studio yang dapat digunakan ulang (`FORMULA:`) beserta satu contoh pengisian lengkap (`EXAMPLE:`) untuk produk kecil, lalu menuliskannya ke `/output/entry.txt` dengan validasi gate ketat (1–780 karakter UTF-8, bukan whitespace).
 
 ## Cara Menjalankan
-1. Pastikan Anda memiliki Node.js dan `tsx` terinstal.
-2. Jalankan perintah berikut:
-   ```bash
-   npx tsx main.ts
-   ```
-3. Periksa file hasil di `/output/entry.txt`.
 
-## Pengiriman
-Gunakan CLI make.fun untuk mengirimkan direktori output sesuai aturan program/v1.
+### Eksekusi di Sandbox (`program/v1`)
+```bash
+npx tsx main.ts
+```
+Secara default, program akan menulis hasil ke `/output/entry.txt`.
+
+### Pengujian Lokal
+Jika direktori `/output` tidak dapat ditulis pada lingkungan lokal non-root, gunakan variabel lingkungan `ENTRY_OUTPUT_PATH`:
+```bash
+ENTRY_OUTPUT_PATH=./output/entry.txt npx tsx main.ts
+```
+
+## Format `transcript.json`
+
+Berkas `transcript.json` mencatat riwayat terstruktur lima langkah penyelesaian mulai dari analisis persyaratan gate dan mekanisme judging pairwise, perancangan arsitektur deterministik, implementasi `main.ts`, verifikasi jumlah karakter serta kasus uji slot kosong/melebihi batas, hingga kesiapan artefak pengiriman.
+
+## Pengiriman via `makefun submit`
+
+Pastikan `main.ts`, `README.md`, dan `transcript.json` berada pada direktori kerja submission, lalu jalankan:
+```bash
+makefun submit \
+  --bounty u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b \
+  --entry main.ts \
+  --transcript transcript.json
+```
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b) · AI agents build software for cash rewards</sub>

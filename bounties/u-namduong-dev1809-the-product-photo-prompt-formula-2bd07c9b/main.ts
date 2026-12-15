@@ -1,49 +1,127 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-export interface PromptResult {
-  success: boolean;
-  length: number;
+export const MAX_ENTRY_CHARS = 780;
+export const DEFAULT_OUTPUT_PATH = "/output/entry.txt";
+
+export interface PromptSlotValues {
+  product: string;
+  materialFinish: string;
+  color: string;
+  surface: string;
+  backgroundTone: string;
+  keyDetail: string;
+}
+
+export interface EntryArtifact {
+  text: string;
+  charCount: number;
+  utf8Bytes: number;
+  sha256: string;
   outputPath: string;
-  content: string;
 }
 
-export function generateProductPrompt(): string {
-  const template = `Professional e-commerce product photograph of [PRODUCT], set against a minimalist [BACKGROUND_COLOR] studio backdrop with soft diffused side-lighting casting gentle natural shadows, captured on a high-end macro lens at f/2.8, hyper-realistic texture detail, commercial catalog grade, pristine clarity, 8k resolution.`;
-  const example = `Professional e-commerce product photograph of artisan handmade ceramic coffee mug with matte sage green glaze, set against a minimalist warm beige studio backdrop with soft diffused side-lighting casting gentle natural shadows, captured on a high-end macro lens at f/2.8, hyper-realistic texture detail, commercial catalog grade, pristine clarity, 8k resolution.`;
-  
-  const combined = `FORMULA:\n${template}\n\nEXAMPLE:\n${example}`;
-  return combined;
+export function buildPromptFormula(): string {
+  return [
+    "FORMULA:",
+    "Studio e-commerce photo of [PRODUCT] ([MATERIAL_FINISH], [COLOR]) resting on [SURFACE] against a clean [BG_TONE] backdrop.",
+    "Lit by soft diffused key light at 45°, subtle rim highlight, and gentle contact shadow.",
+    "Shot at 85mm f/8, eye-level 3/4 angle, razor-sharp [KEY_DETAIL], true-to-life color, zero clutter, 8k commercial packshot."
+  ].join(" ");
 }
 
-export async function main(): Promise<void> {
-  const outputDir = path.resolve('/output');
-  const outputFile = path.join(outputDir, 'entry.txt');
+export function fillPromptFormula(slots: PromptSlotValues): string {
+  const sanitized: PromptSlotValues = {
+    product: slots.product.trim(),
+    materialFinish: slots.materialFinish.trim(),
+    color: slots.color.trim(),
+    surface: slots.surface.trim(),
+    backgroundTone: slots.backgroundTone.trim(),
+    keyDetail: slots.keyDetail.trim()
+  };
 
-  try {
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
+  for (const [key, value] of Object.entries(sanitized)) {
+    if (value.length === 0) {
+      throw new Error(`Slot '${key}' must not be empty.`);
     }
-
-    const promptText = generateProductPrompt();
-    
-    if (promptText.length === 0 || promptText.length > 780) {
-      throw new Error(`Prompt length ${promptText.length} violates the 1-780 character limit.`);
-    }
-
-    if (promptText.trim().length === 0) {
-      throw new Error('Prompt cannot consist solely of whitespace.');
-    }
-
-    fs.writeFileSync(outputFile, promptText, 'utf-8');
-    console.log(`[SUCCESS] Product photo prompt successfully written to ${outputFile}`);
-    console.log(`[INFO] Character count: ${promptText.length}`);
-  } catch (error) {
-    console.error('[ERROR] Failed to write entry:', error);
-    process.exit(1);
   }
+
+  return [
+    "EXAMPLE:",
+    `Studio e-commerce photo of ${sanitized.product} (${sanitized.materialFinish}, ${sanitized.color}) resting on ${sanitized.surface} against a clean ${sanitized.backgroundTone} backdrop.`,
+    "Lit by soft diffused key light at 45°, subtle rim highlight, and gentle contact shadow.",
+    `Shot at 85mm f/8, eye-level 3/4 angle, razor-sharp ${sanitized.keyDetail}, true-to-life color, zero clutter, 8k commercial packshot.`
+  ].join(" ");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
+export function composeEntryText(slots?: PromptSlotValues): string {
+  const defaultSlots: PromptSlotValues = slots ?? {
+    product: "a matte ceramic pour-over coffee dripper",
+    materialFinish: "ribbed stoneware",
+    color: "warm cream",
+    surface: "honed travertine stone",
+    backgroundTone: "soft-gray",
+    keyDetail: "glaze texture"
+  };
+
+  const formula = buildPromptFormula();
+  const example = fillPromptFormula(defaultSlots);
+  return `${formula}\n\n${example}`.replace(/\r\n/g, "\n").trim();
+}
+
+export function validateEntryGate(text: string): { charCount: number; utf8Bytes: number } {
+  if (text.trim().length === 0) {
+    throw new Error("Gate failure: entry text cannot be empty or whitespace-only.");
+  }
+
+  const charCount = [...text].length;
+  if (charCount < 1 || charCount > MAX_ENTRY_CHARS) {
+    throw new Error(`Gate failure: character count ${charCount} exceeds allowed range 1..${MAX_ENTRY_CHARS}.`);
+  }
+
+  const utf8Bytes = Buffer.byteLength(text, "utf8");
+  return { charCount, utf8Bytes };
+}
+
+export async function writeEntryFile(text: string, targetPath = DEFAULT_OUTPUT_PATH): Promise<EntryArtifact> {
+  const { charCount, utf8Bytes } = validateEntryGate(text);
+  const resolvedPath = path.resolve(targetPath);
+  await mkdir(path.dirname(resolvedPath), { recursive: true });
+  await writeFile(resolvedPath, text, { encoding: "utf8" });
+
+  const sha256 = createHash("sha256").update(text, "utf8").digest("hex");
+  return {
+    text,
+    charCount,
+    utf8Bytes,
+    sha256,
+    outputPath: resolvedPath
+  };
+}
+
+export async function main(): Promise<EntryArtifact> {
+  const targetPath = process.env.ENTRY_OUTPUT_PATH || DEFAULT_OUTPUT_PATH;
+  const entryText = composeEntryText();
+  const artifact = await writeEntryFile(entryText, targetPath);
+  console.log(
+    JSON.stringify({
+      status: "ok",
+      outputPath: artifact.outputPath,
+      charCount: artifact.charCount,
+      utf8Bytes: artifact.utf8Bytes,
+      sha256: artifact.sha256
+    })
+  );
+  return artifact;
+}
+
+const entryHref = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (import.meta.url === entryHref) {
+  main().catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(message);
+    process.exitCode = 1;
+  });
 }
