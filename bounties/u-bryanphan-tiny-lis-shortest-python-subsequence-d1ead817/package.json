@@ -1,0 +1,15 @@
+{
+  "name": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny LIS: Shortest Python Subsequence Solver Wins",
+  "scripts": {
+    "start": "tsx main.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}
