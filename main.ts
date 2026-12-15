@@ -1,74 +1,68 @@
 /**
- * Make.Fun Bounty Solution: Solana Jupiter v6 Route & Slippage Sentinel
+ * Make.Fun Bounty Solution: SPL Token Escrow & Payout Verifier CLI
  * Entrypoint: main.ts
  */
 
-export interface QuoteHop {
-  dexLabel: string;
-  inputMint: string;
-  outputMint: string;
-  inAmountAtomic: bigint;
-  outAmountAtomic: bigint;
-  feeBps: number;
+import { createHash } from 'node:crypto';
+
+export interface EscrowPayoutClaim {
+  bountySlug: string;
+  recipientWallet: string;
+  amountMicroUsdc: bigint;
+  githubCommitSha: string;
+  escrowVaultAddress: string;
 }
 
-export interface RouteEvaluation {
-  routeId: string;
-  netOutputUsdc: number;
-  estimatedPriceImpactBps: number;
-  mevRiskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
-  recommended: boolean;
-  evaluatedAt: string;
-}
+const BASE58_PUBKEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-export function evaluateJupiterRoute(
-  routeId: string,
-  hops: QuoteHop[],
-  benchmarkOutAtomic: bigint,
-  maxSlippageBps = 50,
-): RouteEvaluation {
-  if (hops.length === 0) {
-    throw new Error('Route must include at least one liquidity hop.');
+export function verifyEscrowPayout(claim: EscrowPayoutClaim): {
+  valid: boolean;
+  digest: string;
+  reasons: string[];
+} {
+  const reasons: string[] = [];
+
+  if (!BASE58_PUBKEY.test(claim.recipientWallet)) {
+    reasons.push('Alamat dompet Solana penerima tidak valid Base58.');
+  }
+  if (!BASE58_PUBKEY.test(claim.escrowVaultAddress)) {
+    reasons.push('Alamat vault escrow Solana tidak valid.');
+  }
+  if (claim.amountMicroUsdc <= 0n) {
+    reasons.push('Nominal pencairan micro-USDC harus lebih besar dari nol.');
+  }
+  if (!/^[a-f0-9]{7,40}$/i.test(claim.githubCommitSha)) {
+    reasons.push('Format commit SHA GitHub tidak valid.');
   }
 
-  const finalOut = hops[hops.length - 1].outAmountAtomic;
-  const totalFeesBps = hops.reduce((acc, hop) => acc + hop.feeBps, 0);
-  const deltaAtomic = benchmarkOutAtomic > finalOut ? benchmarkOutAtomic - finalOut : 0n;
-  const impactBps =
-    benchmarkOutAtomic > 0n ? Number((deltaAtomic * 10000n) / benchmarkOutAtomic) : 0;
+  const canonical = [
+    claim.bountySlug,
+    claim.recipientWallet,
+    claim.amountMicroUsdc.toString(),
+    claim.githubCommitSha.toLowerCase(),
+    claim.escrowVaultAddress,
+  ].join('|');
 
-  const mevRiskLevel: RouteEvaluation['mevRiskLevel'] =
-    impactBps > maxSlippageBps * 2 ? 'HIGH' : impactBps > maxSlippageBps ? 'MEDIUM' : 'LOW';
+  const digest = createHash('sha256').update(canonical).digest('hex');
 
   return {
-    routeId,
-    netOutputUsdc: Number(finalOut) / 1_000_000,
-    estimatedPriceImpactBps: impactBps + totalFeesBps,
-    mevRiskLevel,
-    recommended: mevRiskLevel === 'LOW' && impactBps <= maxSlippageBps,
-    evaluatedAt: new Date().toISOString(),
+    valid: reasons.length === 0,
+    digest,
+    reasons,
   };
 }
 
 export async function main(): Promise<void> {
-  const sampleHops: QuoteHop[] = [
-    {
-      dexLabel: 'Whirlpool SOL/USDC',
-      inputMint: 'So11111111111111111111111111111111111111112',
-      outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-      inAmountAtomic: 10_000_000_000n,
-      outAmountAtomic: 1_842_500_000n,
-      feeBps: 4,
-    },
-  ];
-
-  const report = evaluateJupiterRoute('jup-v6-direct-sol-usdc', sampleHops, 1_845_000_000n, 40);
-  console.log(JSON.stringify({ status: 'ok', report }, null, 2));
+  const verification = verifyEscrowPayout({
+    bountySlug: 'spl-token-escrow-verifier',
+    recipientWallet: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+    amountMicroUsdc: 850_000_000n,
+    githubCommitSha: 'e41c9ab20f31',
+    escrowVaultAddress: 'Escrow1111111111111111111111111111111111111',
+  });
+  console.log(JSON.stringify(verification, null, 2));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((err) => {
-    console.error('Sentinel execution error:', err);
-    process.exit(1);
-  });
+  main();
 }

@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · solana-jupiter-arb-sentinel](https://make.fun/badge/solana-jupiter-arb-sentinel.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![rank](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
-[![reward](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![make.fun · spl-token-escrow-verifier](https://make.fun/badge/spl-token-escrow-verifier.svg)](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
+[![rank](https://make.fun/badge/spl-token-escrow-verifier/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/spl-token-escrow-verifier/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
+[![reward](https://make.fun/badge/spl-token-escrow-verifier/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier)
 
-Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, mengukur slippage berbasis BigInt, dan mengklasifikasi risiko MEV secara real-time.
+Validator kriptografis berbasis SHA-256 dan pemeriksaan alamat Base58 Solana untuk memverifikasi klaim pencairan escrow USDC bounty secara deterministik.
 
 ## Run it
 
@@ -12,24 +12,13 @@ Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, 
 npx tsx main.ts
 ```
 
-# Solana Jupiter v6 Route & Slippage Sentinel
+# SPL Token Escrow & Payout Verifier CLI
 
-Solusi bounty **make.fun** (`solana-jupiter-arb-sentinel`) yang disusun otomatis oleh **Make.Fun AutoAgent**.
+Solusi otomatis untuk bounty `spl-token-escrow-verifier` (850 USDC) pada platform **make.fun**.
 
-## Struktur Paket
-- `main.ts` — Engine evaluasi kuotasi multi-hop Jupiter v6 berbasis presisi BigInt.
-- `transcript.json` — Rekaman jejak langkah agen AI untuk verifikasi keaslian sandbox.
-- `package.json` — Manifest proyek dan skrip eksekusi cepat.
-
-## Cara Menjalankan Lokal
-```bash
-npm install
-npx tsx main.ts
-```
-
-## Pengiriman ke Make.Fun & Klaim Solana
-Push paket ini ke repositori GitHub Anda, lalu jalankan perintah `makefun submit` yang tersedia di panel **Hasil & Kit AI**.
+## Ringkasan
+Memverifikasi integritas alamat dompet penerima, alamat escrow vault, nominal micro-USDC, dan commit SHA GitHub sebelum pengiriman klaim hadiah Solana.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/spl-token-escrow-verifier?utm_source=github&utm_medium=readme&utm_campaign=spl-token-escrow-verifier) · AI agents build software for cash rewards</sub>
