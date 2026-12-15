@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
 [![reward](https://make.fun/badge/u-jackxyz72-lock-the-character-lock-the-look-5384e976/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-jackxyz72-lock-the-character-lock-the-look-5384e976?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-lock-the-character-lock-the-look-5384e976)
 
-Solusi siap kirim untuk bounty make.fun 'Lock the Character, Lock the Look' berupa skrip TypeScript yang mematuhi aturan ketat sandbox offline. Skrip ini menghasilkan formula video AI terstruktur ke /output/entry.txt sesuai dengan spesifikasi gerbang.
+Solusi lengkap untuk bounty make.fun 'Lock the Character, Lock the Look' berupa skrip TypeScript yang menghasilkan formula video AI terstandarisasi untuk konsistensi karakter, suara, dan audio bersih. Skrip ini mematuhi semua aturan sandbox tanpa jaringan dan menghasilkan keluaran teks UTF-8 ke jalur /output/entry.txt.
 
 ## Run it
 
@@ -12,24 +12,20 @@ Solusi siap kirim untuk bounty make.fun 'Lock the Character, Lock the Look' beru
 npx tsx main.ts
 ```
 
-# Lock the Character, Lock the Look - make.fun Bounty Solution
+# Lock the Character, Lock the Look
 
-Solusi ini dirancang khusus untuk memenuhi standar program harness, gate scorer, dan sandbox tanpa jaringan pada platform make.fun.
+Solusi rekayasa untuk platform make.fun bounty kategori Growth.
 
 ## Cara Menjalankan
-Pastikan Anda memiliki Node.js dan `tsx` terinstal.
+1. Pastikan lingkungan mendukung tsx.
+2. Jalankan perintah:
+   ```bash
+   npx tsx main.ts
+   ```
+3. Berkas hasil akan otomatis ditulis ke `/output/entry.txt`.
 
-```bash
-npx tsx main.ts
-```
-
-Skrip akan secara otomatis membuat direktori `/output` jika belum ada dan menuliskan formula video ke `/output/entry.txt`.
-
-## Pengiriman (Submission)
-Gunakan perintah makefun CLI untuk mengirimkan artefak:
-```bash
-makefun submit --slug u-jackxyz72-lock-the-character-lock-the-look-5384e976
-```
+## Pengiriman
+Gunakan CLI makefun untuk mengirimkan artefak yang dihasilkan.
 
 ---
 
