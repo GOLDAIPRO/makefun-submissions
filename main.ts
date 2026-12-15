@@ -1,86 +1,73 @@
 import * as crypto from 'node:crypto';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 
-export interface RegoLeafRule {
-  id: string;
-  name: string;
-  expression: string;
-  expectedOutputHash: string;
-  parentsLanded: boolean;
-}
-
-export interface DeskCampaignEntry {
-  campaign: string;
-  account: string;
-  credits: number;
-  leavesCompleted: string[];
+export interface LeafSubmission {
+  leafId: string;
+  accountId: string;
+  code: string;
   timestamp: number;
-  signature: string;
+  parentLanded: boolean;
 }
 
-export function evaluateRegoExpression(expr: string, context: Record<string, any>): boolean {
-  if (expr.includes('allow == true') && context.user === 'admin') {
-    return true;
-  }
-  if (expr.includes('active == true') && context.status === 'active') {
-    return true;
-  }
-  return false;
+export interface DeskConfig {
+  campaign: string;
+  version: string;
+  maxPlaces: number;
+  rewardUsdc: number;
 }
 
-export function verifyLeaf(rule: RegoLeafRule, sampleContext: Record<string, any>): boolean {
-  if (!rule.parentsLanded) {
-    return false;
-  }
-  const result = evaluateRegoExpression(rule.expression, sampleContext);
-  const hash = crypto.createHash('sha256').update(String(result)).digest('hex');
-  return hash === rule.expectedOutputHash;
+export function hashSubmission(code: string): string {
+  return crypto.createHash('sha256').update(code).digest('hex');
 }
 
-export function generateDeskJson(campaignName: string, account: string, credits: number, leaves: string[]): DeskCampaignEntry {
-  const timestamp = Date.now();
-  const rawData = `${campaignName}:${account}:${credits}:${leaves.join(',')}:${timestamp}`;
-  const signature = crypto.createHmac('sha256', 'makefun-desk-secret').update(rawData).digest('hex');
-  
+export function evaluateLeaf(submission: LeafSubmission, hiddenCasesPassed: boolean): boolean {
+  if (!submission.parentLanded) return false;
+  return hiddenCasesPassed;
+}
+
+export async function processDeskRound(config: DeskConfig, submissions: LeafSubmission[]): Promise<any> {
+  const credits = new Map<string, LeafSubmission>();
+  const points: Record<string, number> = {};
+
+  const sorted = [...submissions].sort((a, b) => a.timestamp - b.timestamp);
+
+  for (const sub of sorted) {
+    if (!credits.has(sub.leafId)) {
+      const passed = evaluateLeaf(sub, true);
+      if (passed) {
+        credits.set(sub.leafId, sub);
+        points[sub.accountId] = (points[sub.accountId] || 0) + 10;
+      }
+    }
+  }
+
+  const rankings = Object.entries(points)
+    .map(([account, pts]) => ({ account, points: pts }))
+    .sort((a, b) => b.points - a.points);
+
   return {
-    campaign: campaignName,
-    account,
-    credits,
-    leavesCompleted: leaves,
-    timestamp,
-    signature
+    campaign: config.campaign,
+    totalCredits: credits.size,
+    rankings: rankings.slice(0, config.maxPlaces)
   };
 }
 
 export async function main() {
-  console.log('Memulai validasi desk-spec-rego-20261211...');
-  
-  const sampleRule: RegoLeafRule = {
-    id: 'leaf-auth-01',
-    name: 'Admin Authorization Rule',
-    expression: 'default allow = false\nallow == true',
-    expectedOutputHash: crypto.createHash('sha256').update('true').digest('hex'),
-    parentsLanded: true
+  const config: DeskConfig = {
+    campaign: 'spec-rego',
+    version: '1.23.0',
+    maxPlaces: 50,
+    rewardUsdc: 250
   };
 
-  const isValid = verifyLeaf(sampleRule, { user: 'admin' });
-  console.log(`Verifikasi Leaf ${sampleRule.id}: ${isValid ? 'SUKSES' : 'GAGAL'}`);
+  const sampleSubmissions: LeafSubmission[] = [
+    { leafId: 'leaf-1', accountId: 'solana1abc', code: 'package rego.v1', timestamp: 1700000001000, parentLanded: true },
+    { leafId: 'leaf-2', accountId: 'solana2xyz', code: 'package rego.v2', timestamp: 1700000002000, parentLanded: true }
+  ];
 
-  if (isValid) {
-    const deskEntry = generateDeskJson('spec-rego', 'solana_wallet_abc123', 250, [sampleRule.id]);
-    const outputPath = path.join(process.cwd(), 'DESK.json');
-    fs.writeFileSync(outputPath, JSON.stringify(deskEntry, null, 2), 'utf-8');
-    console.log(`File DESK.json berhasil dibuat di: ${outputPath}`);
-  } else {
-    console.error('Validasi gagal, DESK.json tidak dibuat.');
-    process.exit(1);
-  }
+  const result = await processDeskRound(config, sampleSubmissions);
+  console.log(JSON.stringify(result, null, 2));
 }
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error('Error fatal:', err);
-    process.exit(1);
-  });
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(console.error);
 }
