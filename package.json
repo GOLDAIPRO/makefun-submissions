@@ -1,9 +1,9 @@
 {
-  "name": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+  "name": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tiny LIS: Shortest Python Subsequence Solver Wins",
+  "description": "Lock the Character, Lock the Look",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"

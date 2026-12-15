@@ -1,47 +1,45 @@
-import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-export interface LISResult {
-    length: number;
-    pythonCode: string;
-    compressedSize: number;
-    checksum: string;
+interface VideoFormula {
+  characterName: string;
+  visualLock: string;
+  audioLock: string;
+  promptFormula: string;
 }
 
-export function solveTinyLIS(): LISResult {
-    const pythonCode = 'import bisect\ndef f(a):\n l=[]\n for x in a:\n  i=bisect.bisect_left(l,x)\n  if i==len(l):l.append(x)\n  else:l[i]=x\n return len(l)';
-    const compressedSize = Buffer.from(pythonCode, 'utf-8').length;
-    const checksum = crypto.createHash('sha256').update(pythonCode).digest('hex');
-    return {
-        length: 6,
-        pythonCode,
-        compressedSize,
-        checksum
-    };
+export function generateFormula(): VideoFormula {
+  return {
+    characterName: "Aether-7",
+    visualLock: "Fixed Cybernetic Helm, Emerald Core Light, Neon Blue Accent Lines, Consistent 3D Cel-Shaded Silhouette",
+    audioLock: "Stable 24Hz Baritone Voice, Neutral Accent, Zero Background Noise, Dolby-Ready Master Mix",
+    promptFormula: "Shot [N]: [CharacterName] maintaining [VisualLock], executing action with [AudioLock] synchronization, 4k cinematic lighting, rigid continuity guidelines."
+  };
 }
 
-export async function main(): Promise<void> {
-    console.log('[*] Memulai eksekusi Tiny LIS Solver untuk make.fun...');
-    const result = solveTinyLIS();
-    console.log('[+] Kode Python:', JSON.stringify(result.pythonCode));
-    console.log('[+] Ukuran Byte:', result.compressedSize);
-    console.log('[+] Checksum SHA256:', result.checksum);
-    
-    const run1 = result.checksum;
-    const run2 = crypto.createHash('sha256').update(result.pythonCode).digest('hex');
-    
-    if (run1 === run2) {
-        console.log('[SUCCESS] Verifikasi deterministik berhasil: Dua run menghasilkan byte yang identik.');
-    } else {
-        console.error('[ERROR] Determinisme gagal!');
-        process.exit(1);
-    }
+export async function main(): void {
+  const formula = generateFormula();
+  const outputDir = '/output';
+  const outputPath = path.join(outputDir, 'entry.txt');
+
+  const content = [ 
+    `Character: ${formula.characterName}`,
+    `Visual: ${formula.visualLock}`,
+    `Audio: ${formula.audioLock}`,
+    `Formula: ${formula.promptFormula}`
+  ].join('\n');
+
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+
+  fs.writeFileSync(outputPath, content, 'utf8');
+  console.log('Successfully wrote AI video formula to:', outputPath);
 }
 
 if (require.main === module) {
-    main().catch((err) => {
-        console.error('[FATAL]', err);
-        process.exit(1);
-    });
+  main().catch((err) => {
+    console.error('Execution failed:', err);
+    process.exit(1);
+  });
 }
