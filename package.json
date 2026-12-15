@@ -1,9 +1,9 @@
 {
-  "name": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+  "name": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The Product Photo Prompt Formula",
+  "description": "What Your Phone Battery Really Thinks of You Wins",
   "scripts": {
     "start": "tsx main.ts",
     "check": "tsc --noEmit"
