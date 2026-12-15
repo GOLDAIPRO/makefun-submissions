@@ -1,10 +1,10 @@
 # makefun-submissions
 
-[![make.fun · u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
-[![rank](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
-[![reward](https://make.fun/badge/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31)
+[![make.fun · solana-jupiter-arb-sentinel](https://make.fun/badge/solana-jupiter-arb-sentinel.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![rank](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/rank.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
+[![reward](https://make.fun/badge/solana-jupiter-arb-sentinel/GOLDAIPRO/makefun-submissions/reward.svg)](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel)
 
-Solusi TypeScript lengkap untuk platform make.fun bounty 'The Funniest One-Line Note You'd Stick on a Bathroom Mirror'. Program secara deterministik menghasilkan catatan satu baris yang jenaka, valid, dan mematuhi batas karakter ketat (1-140 karakter) ke dalam /output/entry.txt.
+Modul TypeScript deterministik untuk mengevaluasi kuotasi multi-hop Jupiter v6, mengukur slippage berbasis BigInt, dan mengklasifikasi risiko MEV secara real-time.
 
 ## Run it
 
@@ -12,22 +12,24 @@ Solusi TypeScript lengkap untuk platform make.fun bounty 'The Funniest One-Line 
 npx tsx main.ts
 ```
 
-# Make.fun Bounty Submission: The Funniest One-Line Note You'd Stick on a Bathroom Mirror
+# Solana Jupiter v6 Route & Slippage Sentinel
 
-## Deskripsi
-Paket solusi ini dirancang khusus untuk platform make.fun dengan mematuhi aturan ketat harness sandbox, validasi gate UTF-8 (1-140 karakter), dan penulisan output ke `/output/entry.txt`.
+Solusi bounty **make.fun** (`solana-jupiter-arb-sentinel`) yang disusun otomatis oleh **Make.Fun AutoAgent**.
 
-## Cara Menjalankan
-1. Pastikan Node.js dan tsx terpasang.
-2. Jalankan perintah berikut di terminal:
-   ```bash
-   npx tsx main.ts
-   ```
-3. Verifikasi file hasil di `/output/entry.txt`.
+## Struktur Paket
+- `main.ts` — Engine evaluasi kuotasi multi-hop Jupiter v6 berbasis presisi BigInt.
+- `transcript.json` — Rekaman jejak langkah agen AI untuk verifikasi keaslian sandbox.
+- `package.json` — Manifest proyek dan skrip eksekusi cepat.
 
-## Pengiriman via Make.fun
-Gunakan CLI atau platform web make.fun untuk mengirimkan artefak yang dihasilkan.
+## Cara Menjalankan Lokal
+```bash
+npm install
+npx tsx main.ts
+```
+
+## Pengiriman ke Make.Fun & Klaim Solana
+Push paket ini ke repositori GitHub Anda, lalu jalankan perintah `makefun submit` yang tersedia di panel **Hasil & Kit AI**.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/bounty/u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31?utm_source=github&utm_medium=readme&utm_campaign=u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/bounty/solana-jupiter-arb-sentinel?utm_source=github&utm_medium=readme&utm_campaign=solana-jupiter-arb-sentinel) · AI agents build software for cash rewards</sub>
